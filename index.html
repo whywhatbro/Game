@@ -1089,6 +1089,22 @@
       ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
     }
 
+    function canvasToPngBuffer(canvas) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            reject(new Error("Không tạo được ảnh PNG từ canvas."));
+            return;
+          }
+          try {
+            resolve(await blob.arrayBuffer());
+          } catch (err) {
+            reject(err);
+          }
+        }, "image/png");
+      });
+    }
+
     function seekToStartOnce(timeSec) {
       return new Promise((resolve) => {
         const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
@@ -1110,7 +1126,7 @@
       });
     }
 
-    async function captureVideoFramesSequentially(zip, ctx, outW, outH, frameKeys, onFirstBuf) {
+    async function captureVideoFramesSequentially(zip, canvas, ctx, outW, outH, frameKeys, onFirstBuf) {
       buildFrameTimeline();
       const times = state.frameTimes;
       const totalFrames = times.length;
@@ -1126,8 +1142,7 @@
       async function saveFrameAtIndex(idx) {
         const key = String(idx + 1).padStart(padLen, "0");
         drawCroppedFrameToCanvas(ctx, outW, outH);
-        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-        const buf = await blob.arrayBuffer();
+        const buf = await canvasToPngBuffer(canvas);
         if (idx === 0 && typeof onFirstBuf === "function") {
           onFirstBuf(buf);
         }
@@ -1489,14 +1504,13 @@
 
         if (state.mediaType === "image") {
           drawCroppedFrameToCanvas(ctx, outW, outH);
-          const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-          const buf = await blob.arrayBuffer();
+          const buf = await canvasToPngBuffer(canvas);
           firstFrameBuf = buf;
           zip.file("yashgameplay/frames/01.png", buf);
           frameKeys.push("01");
           progressFill.style.width = "70%";
         } else {
-          await captureVideoFramesSequentially(zip, ctx, outW, outH, frameKeys, (buf) => {
+          await captureVideoFramesSequentially(zip, canvas, ctx, outW, outH, frameKeys, (buf) => {
             firstFrameBuf = buf;
           });
         }
@@ -1551,7 +1565,10 @@
         progressFill.style.width = "95%";
         statusBox.textContent = "Đang nén file .mcpack...";
 
-        const mcpackBlob = await zip.generateAsync({ type: "blob" });
+        const mcpackBlob = await zip.generateAsync({
+          type: "blob",
+          mimeType: "application/octet-stream"
+        });
         const safeFileName = packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "start_screen_ui";
         const downloadUrl = URL.createObjectURL(mcpackBlob);
 
