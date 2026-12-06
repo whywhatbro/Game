@@ -447,6 +447,8 @@
           <strong>Kéo trực tiếp</strong> trên khung để căn chỉnh • Tỷ lệ fit: <span id="fitRatioLabel">Auto</span>
         </div>
         <div class="toolbar-actions">
+          <button id="prevFrameBtn" class="btn btn-secondary" type="button" title="Xem frame trước">◀ Frame</button>
+          <button id="nextFrameBtn" class="btn btn-secondary" type="button" title="Xem frame kế tiếp">Frame ▶</button>
           <button id="toggleUiMotionBtn" class="btn btn-secondary active-toggle" type="button">Chuyển động UI: Bật</button>
           <button id="togglePlayBtn" class="btn btn-secondary" type="button">Tạm dừng nền</button>
           <button id="autoFitBtn" class="btn btn-secondary" type="button">Tự căn vừa</button>
@@ -551,6 +553,8 @@
     const uiBtnList = document.getElementById("uiBtnList");
     const framePill = document.getElementById("framePill");
     const fitRatioLabel = document.getElementById("fitRatioLabel");
+    const prevFrameBtn = document.getElementById("prevFrameBtn");
+    const nextFrameBtn = document.getElementById("nextFrameBtn");
     const toggleUiMotionBtn = document.getElementById("toggleUiMotionBtn");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const autoFitBtn = document.getElementById("autoFitBtn");
@@ -607,12 +611,12 @@
     let previewRafId = null;
     let lastFrameAdvanceTime = 0;
 
-    // Chia mốc frame theo đúng bước thời gian 1 / fps để tránh lệch pha khi video 5s
     function computeFrameCount(segStart, segEnd, fps) {
       const safeDur = Math.max(0.1, Math.min(MAX_TRIM_SECONDS, segEnd - segStart));
       return Math.max(1, Math.round(safeDur * fps));
     }
 
+    // Luôn tạo danh sách thời gian tăng dần nghiêm ngặt để không bị nhảy ngược thứ tự
     function buildFrameTimeline() {
       if (state.mediaType !== "video") {
         state.frameTimes = [0];
@@ -626,10 +630,13 @@
       const maxValidTime = Math.max(0, state.videoDuration - 0.002);
 
       const times = [];
+      let prevT = -1;
       for (let i = 0; i < totalFrames; i++) {
         const rawTime = segStart + i * stepSec;
         const clampedTime = Math.min(segEnd, maxValidTime, rawTime);
-        times.push(Number(clampedTime.toFixed(5)));
+        const safeT = Number(Math.max(prevT >= 0 ? prevT : 0, clampedTime).toFixed(5));
+        times.push(safeT);
+        prevT = safeT;
       }
       state.frameTimes = times;
       state.currentFrameIdx = Math.min(state.currentFrameIdx, Math.max(0, totalFrames - 1));
@@ -651,6 +658,15 @@
       } else {
         framePill.textContent = `Preview @ ${state.fps} FPS`;
       }
+    }
+
+    function stepSingleFrame(delta) {
+      if (state.mediaType !== "video" || state.frameTimes.length === 0) return;
+      state.isPlaying = false;
+      togglePlayBtn.textContent = "Tiếp tục nền";
+      stopPreviewLoop();
+      sourceVideo.pause();
+      showFrameByIndex(state.currentFrameIdx + delta);
     }
 
     function renderStartScreenButtons() {
@@ -915,6 +931,9 @@
     previewFrame.addEventListener("pointerup", stopDrag);
     previewFrame.addEventListener("pointercancel", stopDrag);
 
+    prevFrameBtn.addEventListener("click", () => stepSingleFrame(-1));
+    nextFrameBtn.addEventListener("click", () => stepSingleFrame(1));
+
     zoomRange.addEventListener("input", () => {
       state.zoomPercent = parseInt(zoomRange.value, 10);
       applyTransformToLayer();
@@ -1009,35 +1028,122 @@
       ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
     }
 
-    function waitNextPaintFrame() {
+    function seekToStartOnce(timeSec) {
       return new Promise((resolve) => {
-        if (typeof sourceVideo.requestVideoFrameCallback === "function") {
-          sourceVideo.requestVideoFrameCallback(() => resolve());
-        } else {
-          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
+        if (Math.abs(sourceVideo.currentTime - clamped) < 0.003 && sourceVideo.readyState >= 2) {
+          resolve();
+          return;
         }
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          sourceVideo.removeEventListener("seeked", finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, 1500);
+        sourceVideo.addEventListener("seeked", finish, { once: true });
+        sourceVideo.currentTime = clamped;
       });
     }
 
-    // Tua tuần tự đúng thứ tự thời gian và chờ frame giải mã xong trước khi chụp
-    async function seekVideoExact(timeSec) {
-      const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
-      if (Math.abs(sourceVideo.currentTime - clamped) > 0.002) {
+    // Phát liền mạch từ trimStart tới trimEnd và chụp từng frame đúng theo thứ tự tăng dần
+    async function captureVideoFramesSequentially(zip, ctx, outW, outH, frameKeys, onFirstBuf) {
+      buildFrameTimeline();
+      const times = state.frameTimes;
+      const totalFrames = times.length;
+      const padLen = Math.max(2, String(totalFrames).length);
+      const segEnd = Math.min(state.videoDuration, Math.min(state.trimEnd, state.trimStart + MAX_TRIM_SECONDS));
+
+      sourceVideo.pause();
+      sourceVideo.muted = true;
+      await seekToStartOnce(times[0]);
+
+      let nextIdx = 0;
+
+      async function saveFrameAtIndex(idx) {
+        const key = String(idx + 1).padStart(padLen, "0");
+        drawCroppedFrameToCanvas(ctx, outW, outH);
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        const buf = await blob.arrayBuffer();
+        if (idx === 0 && typeof onFirstBuf === "function") {
+          onFirstBuf(buf);
+        }
+        zip.file(`yashgameplay/frames/${key}.png`, buf);
+        frameKeys.push(key);
+
+        const pct = Math.round(((idx + 1) / totalFrames) * 80);
+        progressFill.style.width = `${pct}%`;
+        statusBox.textContent = `Đang tách frame ${idx + 1}/${totalFrames} (${times[idx].toFixed(2)}s)...`;
+      }
+
+      await saveFrameAtIndex(0);
+      nextIdx = 1;
+
+      const canPlay = await sourceVideo
+        .play()
+        .then(() => true)
+        .catch(() => false);
+
+      if (canPlay) {
         await new Promise((resolve) => {
-          let done = false;
-          const finish = () => {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            sourceVideo.removeEventListener("seeked", finish);
+          let settled = false;
+          let capturing = false;
+          let rafId = 0;
+          let lastCapturedTime = times[0];
+
+          const cleanup = () => {
+            if (settled) return;
+            settled = true;
+            cancelAnimationFrame(rafId);
+            sourceVideo.pause();
+            sourceVideo.removeEventListener("ended", onDone);
             resolve();
           };
-          const timer = setTimeout(finish, 1500);
-          sourceVideo.addEventListener("seeked", finish, { once: true });
-          sourceVideo.currentTime = clamped;
+
+          const onDone = async () => {
+            while (nextIdx < totalFrames && !settled) {
+              await saveFrameAtIndex(nextIdx);
+              nextIdx++;
+            }
+            cleanup();
+          };
+
+          sourceVideo.addEventListener("ended", onDone, { once: true });
+
+          const stepCapture = async () => {
+            if (settled) return;
+            const curT = sourceVideo.currentTime;
+
+            if (curT >= segEnd - 0.004 || nextIdx >= totalFrames) {
+              await onDone();
+              return;
+            }
+
+            // Chỉ chụp khi thời gian video tiến lên đúng mốc tiếp theo
+            if (!capturing && nextIdx < totalFrames && curT >= lastCapturedTime && curT >= times[nextIdx] - 0.002) {
+              capturing = true;
+              lastCapturedTime = curT;
+              await saveFrameAtIndex(nextIdx);
+              nextIdx++;
+              capturing = false;
+            }
+
+            if (!settled) {
+              rafId = requestAnimationFrame(stepCapture);
+            }
+          };
+
+          rafId = requestAnimationFrame(stepCapture);
         });
+      } else {
+        for (let i = 1; i < totalFrames; i++) {
+          await seekToStartOnce(times[i]);
+          await saveFrameAtIndex(i);
+        }
       }
-      await waitNextPaintFrame();
     }
 
     function uuidV4() {
@@ -1327,114 +1433,4 @@
           const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
           const buf = await blob.arrayBuffer();
           firstFrameBuf = buf;
-          zip.file("yashgameplay/frames/01.png", buf);
-          frameKeys.push("01");
-          progressFill.style.width = "70%";
-        } else {
-          buildFrameTimeline();
-          const totalFrames = state.frameTimes.length;
-          const padLen = Math.max(2, String(totalFrames).length);
-
-          for (let i = 0; i < totalFrames; i++) {
-            const t = state.frameTimes[i];
-            await seekVideoExact(t);
-            drawCroppedFrameToCanvas(ctx, outW, outH);
-
-            const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-            const buf = await blob.arrayBuffer();
-            if (i === 0) firstFrameBuf = buf;
-
-            const key = String(i + 1).padStart(padLen, "0");
-            zip.file(`yashgameplay/frames/${key}.png`, buf);
-            frameKeys.push(key);
-
-            const pct = Math.round(((i + 1) / totalFrames) * 80);
-            progressFill.style.width = `${pct}%`;
-            statusBox.textContent = `Đang tách frame ${i + 1}/${totalFrames} (${t.toFixed(2)}s)...`;
-          }
-        }
-
-        if (firstFrameBuf) {
-          zip.file("textures/ui/rem_static_background.png", firstFrameBuf);
-        }
-
-        const packTitle = (packNameInput.value || "vua_daden Animated UI").trim();
-        const manifest = {
-          format_version: 2,
-          header: {
-            name: `§b§l${packTitle} §r§7| §fv1.6`,
-            description: `${packTitle} (${state.fps} FPS) | By ${TEMPLATE_DATA.author}`,
-            uuid: uuidV4(),
-            version: [1, 6, 0],
-            min_engine_version: [1, 21, 0]
-          },
-          modules: [
-            {
-              type: "resources",
-              uuid: uuidV4(),
-              version: [1, 6, 0],
-              description: `UI Resources by ${TEMPLATE_DATA.author}`
-            }
-          ],
-          subpacks: [
-            {
-              folder_name: "static",
-              name: "Static Mode (Zero Lag)",
-              memory_tier: 0
-            },
-            {
-              folder_name: "1080",
-              name: `Animated Mode (${state.fps} FPS)`,
-              memory_tier: 1
-            }
-          ],
-          metadata: {
-            authors: [TEMPLATE_DATA.author]
-          }
-        };
-
-        const uiFiles = buildBedrockUiFiles(frameKeys, state.fps, packTitle);
-
-        zip.file("manifest.json", JSON.stringify(manifest, null, 2));
-        zip.file("ui/_ui_defs.json", JSON.stringify(uiFiles.uiDefs, null, 2));
-        zip.file("ui/start_screen.json", JSON.stringify(uiFiles.startScreen, null, 2));
-        zip.file("ui/yashgameplay/yashgameplay_start_screen.json", JSON.stringify(uiFiles.startScreenUi, null, 2));
-        zip.file("ui/yashgameplay/yashgameplay_background.json", JSON.stringify(uiFiles.bgJson, null, 2));
-        zip.file("ui/yashgameplay/Frames/frames_animation.json", JSON.stringify(uiFiles.animObj, null, 2));
-        zip.file("ui/yashgameplay/Frames/frames_textures.json", JSON.stringify(uiFiles.texturesJson, null, 2));
-        zip.file("subpacks/static/ui/yashgameplay/yashgameplay_background.json", JSON.stringify(uiFiles.staticBgJson, null, 2));
-
-        progressFill.style.width = "95%";
-        statusBox.textContent = "Đang nén file .mcpack...";
-
-        const mcpackBlob = await zip.generateAsync({ type: "blob" });
-        const safeFileName = packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "vuadaden_ui";
-        const downloadUrl = URL.createObjectURL(mcpackBlob);
-
-        const a = document.createElement("a");
-        a.href = downloadUrl;
-        a.download = `${safeFileName}.mcpack`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
-
-        progressFill.style.width = "100%";
-        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameKeys.length} frame @ ${state.fps} FPS • By ${TEMPLATE_DATA.author}).`;
-      } catch (err) {
-        statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
-      } finally {
-        state.isExporting = false;
-        exportBtn.disabled = false;
-        if (state.isPlaying) {
-          startPreviewLoop();
-        }
-      }
-    });
-
-    renderStartScreenButtons();
-    updateEstimates();
-    startPreviewLoop();
-  </script>
-</body>
-</html>
+          zip.file("yashgameplay/frames/01.png",
