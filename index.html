@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minecraft Start Screen Mod Builder — Vua Đá Đền</title>
+  <title>Minecraft Start Screen Mod Builder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -414,7 +414,7 @@
       <h1>Minecraft Bedrock Start Screen Mod Builder</h1>
       <p>Xem trước chuỗi frame đúng thứ tự + chuyển động UI, căn zoom/kéo, chọn đoạn tối đa 30s, chỉnh FPS và xuất `.mcpack`</p>
     </div>
-    <span class="badge">MAX TRIM: 30 GIÂY • BY vua_daden</span>
+    <span class="badge">MAX TRIM: 30 GIÂY</span>
   </header>
 
   <main class="main-grid">
@@ -427,7 +427,7 @@
           <div id="mcUiOverlay" class="mc-ui-overlay ui-motion-active">
             <div class="mc-watermark">
               <span class="dot"></span>
-              <span id="uiWatermarkText">Rem UI v1.6 | By vua_daden</span>
+              <span id="uiWatermarkText">Bedrock Start Screen</span>
             </div>
 
             <div id="framePill" class="frame-pill">Frame #0 / 0</div>
@@ -435,7 +435,7 @@
             <div id="uiBtnList" class="mc-btn-list"></div>
 
             <div class="mc-copyright">
-              <div id="uiCopyrightText">© Mojang Studios • By vua_daden</div>
+              <div id="uiCopyrightText">© Mojang Studios</div>
               <div id="uiVersionText">v1.21+ Animated Start Screen</div>
             </div>
           </div>
@@ -512,7 +512,7 @@
         <div class="control-label">
           <label for="packNameInput">5. Tên gói Resource Pack</label>
         </div>
-        <input id="packNameInput" type="text" value="vua_daden Animated UI" autocomplete="off" />
+        <input id="packNameInput" type="text" value="Animated Start Screen UI" autocomplete="off" />
         <button id="exportBtn" class="btn btn-export" type="button" disabled>
           Tách Frame & Xuất File .MCPACK
         </button>
@@ -529,12 +529,11 @@
     const MAX_TRIM_SECONDS = 30;
 
     const TEMPLATE_DATA = {
-      author: "vua_daden",
       screen_name: "start_screen",
       namespace: "yashgameplay_start_screen",
       bg_namespace: "yashgameplay_background",
-      watermark_text: "Rem UI v1.6 | By vua_daden",
-      copyright_text: "© Mojang Studios • By vua_daden",
+      watermark_text: "Bedrock Start Screen",
+      copyright_text: "© Mojang Studios",
       version_text: "v1.21+ Animated Start Screen",
       btns: [
         { id: "play_button", text: "Play", action: "button.menu_play", primary: true },
@@ -605,7 +604,8 @@
       dragOriginPanX: 0,
       dragOriginPanY: 0,
       isExporting: false,
-      isScrubbingSlider: false
+      isScrubbingSlider: false,
+      activeObjectUrl: null
     };
 
     let previewRafId = null;
@@ -616,7 +616,6 @@
       return Math.max(1, Math.round(safeDur * fps));
     }
 
-    // Luôn tạo danh sách thời gian tăng dần nghiêm ngặt để không bị nhảy ngược thứ tự
     function buildFrameTimeline() {
       if (state.mediaType !== "video") {
         state.frameTimes = [0];
@@ -650,7 +649,9 @@
         state.currentFrameIdx = safeIdx;
         const targetTime = state.frameTimes[safeIdx];
         if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.008) {
-          sourceVideo.currentTime = targetTime;
+          try {
+            sourceVideo.currentTime = targetTime;
+          } catch (_) {}
         }
         framePill.textContent = `Frame #${safeIdx + 1} / ${total} (${targetTime.toFixed(2)}s)`;
       } else if (state.mediaType === "image") {
@@ -840,50 +841,91 @@
 
     [trimScrubRange, zoomRange, fpsRange].forEach(preventRangeJumpToNameInput);
 
+    // Đảm bảo video hiển thị frame lên màn hình ngay khi tải xong dữ liệu khung hình đầu tiên
+    function activateVideoWhenReady() {
+      state.mediaWidth = sourceVideo.videoWidth || 1280;
+      state.mediaHeight = sourceVideo.videoHeight || 720;
+      state.videoDuration = Number.isFinite(sourceVideo.duration) && sourceVideo.duration > 0 ? sourceVideo.duration : 5;
+      state.trimStart = 0;
+      state.trimEnd = Math.min(state.videoDuration, MAX_TRIM_SECONDS);
+
+      totalVideoDurLabel.textContent = `${state.videoDuration.toFixed(1)}s`;
+      trimStartInput.max = state.videoDuration.toFixed(2);
+      trimEndInput.max = state.videoDuration.toFixed(2);
+      trimStartInput.value = state.trimStart;
+      trimEndInput.value = state.trimEnd;
+      trimScrubRange.max = Math.max(0, state.videoDuration - 0.1).toFixed(2);
+      trimScrubRange.value = state.trimStart;
+
+      trimSection.style.display = "block";
+      sourceVideo.style.display = "block";
+      sourceVideo.style.visibility = "visible";
+      sourceVideo.style.opacity = "1";
+
+      computeAutoCoverScale();
+      applyTransformToLayer();
+      buildFrameTimeline();
+      updateEstimates();
+      showFrameByIndex(0);
+      exportBtn.disabled = false;
+      statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Chọn tối đa ${MAX_TRIM_SECONDS}s.`;
+      startPreviewLoop();
+    }
+
     mediaInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
+      if (state.activeObjectUrl) {
+        URL.revokeObjectURL(state.activeObjectUrl);
+        state.activeObjectUrl = null;
+      }
+
       const url = URL.createObjectURL(file);
+      state.activeObjectUrl = url;
       state.panX = 0;
       state.panY = 0;
       state.zoomPercent = 100;
+      state.currentFrameIdx = 0;
       zoomRange.value = 100;
 
-      if (file.type.startsWith("video/")) {
+      stopPreviewLoop();
+      sourceVideo.pause();
+
+      const isVideoFile =
+        (file.type && file.type.startsWith("video/")) ||
+        /\.(mp4|webm|mov|m4v|ogg|ogv|mkv)$/i.test(file.name);
+
+      if (isVideoFile) {
         state.mediaType = "video";
         sourceImage.style.display = "none";
         sourceVideo.style.display = "block";
-        sourceVideo.src = url;
+        sourceVideo.muted = true;
+        sourceVideo.playsInline = true;
+        sourceVideo.preload = "auto";
 
-        sourceVideo.onloadedmetadata = () => {
-          state.mediaWidth = sourceVideo.videoWidth || 1280;
-          state.mediaHeight = sourceVideo.videoHeight || 720;
-          state.videoDuration = sourceVideo.duration || 5;
-          state.trimStart = 0;
-          state.trimEnd = Math.min(state.videoDuration, MAX_TRIM_SECONDS);
-
-          totalVideoDurLabel.textContent = `${state.videoDuration.toFixed(1)}s`;
-          trimStartInput.max = state.videoDuration.toFixed(2);
-          trimEndInput.max = state.videoDuration.toFixed(2);
-          trimStartInput.value = state.trimStart;
-          trimEndInput.value = state.trimEnd;
-          trimScrubRange.max = Math.max(0, state.videoDuration - 0.1).toFixed(2);
-          trimScrubRange.value = state.trimStart;
-
-          trimSection.style.display = "block";
-          computeAutoCoverScale();
-          applyTransformToLayer();
-          buildFrameTimeline();
-          updateEstimates();
-          showFrameByIndex(0);
-          exportBtn.disabled = false;
-          statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Chọn tối đa ${MAX_TRIM_SECONDS}s.`;
-          startPreviewLoop();
+        let initialized = false;
+        const onVideoReady = () => {
+          if (initialized) return;
+          if (sourceVideo.videoWidth > 0 && sourceVideo.videoHeight > 0 && Number.isFinite(sourceVideo.duration)) {
+            initialized = true;
+            activateVideoWhenReady();
+          }
         };
-      } else if (file.type.startsWith("image/")) {
+
+        sourceVideo.onloadedmetadata = onVideoReady;
+        sourceVideo.onloadeddata = onVideoReady;
+        sourceVideo.oncanplay = onVideoReady;
+        sourceVideo.onerror = () => {
+          statusBox.textContent = "Không thể đọc video này trên trình duyệt. Hãy thử file MP4 (H.264) hoặc WebM.";
+        };
+
+        sourceVideo.src = url;
+        sourceVideo.load();
+      } else {
         state.mediaType = "image";
         sourceVideo.style.display = "none";
+        sourceVideo.removeAttribute("src");
         sourceImage.style.display = "block";
         trimSection.style.display = "none";
 
@@ -1049,7 +1091,6 @@
       });
     }
 
-    // Phát liền mạch từ trimStart tới trimEnd và chụp từng frame đúng theo thứ tự tăng dần
     async function captureVideoFramesSequentially(zip, ctx, outW, outH, frameKeys, onFirstBuf) {
       buildFrameTimeline();
       const times = state.frameTimes;
@@ -1122,7 +1163,6 @@
               return;
             }
 
-            // Chỉ chụp khi thời gian video tiến lên đúng mốc tiếp theo
             if (!capturing && nextIdx < totalFrames && curT >= lastCapturedTime && curT >= times[nextIdx] - 0.002) {
               capturing = true;
               lastCapturedTime = curT;
@@ -1383,7 +1423,7 @@
                 fill: true,
                 keep_ratio: true,
                 alpha: 1,
-                texture: "textures/ui/rem_static_background"
+                texture: "textures/ui/static_background"
               }
             }
           ]
@@ -1433,4 +1473,93 @@
           const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
           const buf = await blob.arrayBuffer();
           firstFrameBuf = buf;
-          zip.file("yashgameplay/frames/01.png",
+          zip.file("yashgameplay/frames/01.png", buf);
+          frameKeys.push("01");
+          progressFill.style.width = "70%";
+        } else {
+          await captureVideoFramesSequentially(zip, ctx, outW, outH, frameKeys, (buf) => {
+            firstFrameBuf = buf;
+          });
+        }
+
+        if (firstFrameBuf) {
+          zip.file("textures/ui/static_background.png", firstFrameBuf);
+        }
+
+        const packTitle = (packNameInput.value || "Animated Start Screen UI").trim();
+        const manifest = {
+          format_version: 2,
+          header: {
+            name: `${packTitle}`,
+            description: `${packTitle} (${state.fps} FPS)`,
+            uuid: uuidV4(),
+            version: [1, 0, 0],
+            min_engine_version: [1, 21, 0]
+          },
+          modules: [
+            {
+              type: "resources",
+              uuid: uuidV4(),
+              version: [1, 0, 0],
+              description: "UI Resources"
+            }
+          ],
+          subpacks: [
+            {
+              folder_name: "static",
+              name: "Static Mode",
+              memory_tier: 0
+            },
+            {
+              folder_name: "1080",
+              name: `Animated Mode (${state.fps} FPS)`,
+              memory_tier: 1
+            }
+          ]
+        };
+
+        const uiFiles = buildBedrockUiFiles(frameKeys, state.fps, packTitle);
+
+        zip.file("manifest.json", JSON.stringify(manifest, null, 2));
+        zip.file("ui/_ui_defs.json", JSON.stringify(uiFiles.uiDefs, null, 2));
+        zip.file("ui/start_screen.json", JSON.stringify(uiFiles.startScreen, null, 2));
+        zip.file("ui/yashgameplay/yashgameplay_start_screen.json", JSON.stringify(uiFiles.startScreenUi, null, 2));
+        zip.file("ui/yashgameplay/yashgameplay_background.json", JSON.stringify(uiFiles.bgJson, null, 2));
+        zip.file("ui/yashgameplay/Frames/frames_animation.json", JSON.stringify(uiFiles.animObj, null, 2));
+        zip.file("ui/yashgameplay/Frames/frames_textures.json", JSON.stringify(uiFiles.texturesJson, null, 2));
+        zip.file("subpacks/static/ui/yashgameplay/yashgameplay_background.json", JSON.stringify(uiFiles.staticBgJson, null, 2));
+
+        progressFill.style.width = "95%";
+        statusBox.textContent = "Đang nén file .mcpack...";
+
+        const mcpackBlob = await zip.generateAsync({ type: "blob" });
+        const safeFileName = packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "start_screen_ui";
+        const downloadUrl = URL.createObjectURL(mcpackBlob);
+
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = `${safeFileName}.mcpack`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
+
+        progressFill.style.width = "100%";
+        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameKeys.length} frame @ ${state.fps} FPS).`;
+      } catch (err) {
+        statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
+      } finally {
+        state.isExporting = false;
+        exportBtn.disabled = false;
+        if (state.isPlaying) {
+          startPreviewLoop();
+        }
+      }
+    });
+
+    renderStartScreenButtons();
+    updateEstimates();
+    startPreviewLoop();
+  </script>
+</body>
+</html>
