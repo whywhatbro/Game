@@ -1866,7 +1866,7 @@
         const ratioToExport = outW / fw;
 
         ctx.clearRect(0, 0, outW, outH);
-        ctx.fillStyle = "#0b0f17";
+        ctx.fillStyle = "#111827";
         ctx.fillRect(0, 0, outW, outH);
 
         const totalScale = state.autoCoverScale * (state.zoomPercent / 100);
@@ -1877,6 +1877,20 @@
 
         const sourceEl = state.mediaType === "video" ? sourceVideo : sourceImage;
         ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+      }
+
+      function isCanvasMostlyBlack(ctx, outW, outH) {
+        try {
+          const sampleSize = 16;
+          const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            sum += data[i] + data[i + 1] + data[i + 2];
+          }
+          return sum === 0;
+        } catch (_) {
+          return false;
+        }
       }
 
       function canvasToPngBytes(canvas) {
@@ -1897,25 +1911,46 @@
         return bytes;
       }
 
+      function waitNextVideoFrameOrTick(timeoutMs) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          const timer = setTimeout(finish, timeoutMs || 120);
+
+          if (typeof sourceVideo.requestVideoFrameCallback === "function") {
+            try {
+              sourceVideo.requestVideoFrameCallback(() => finish());
+              return;
+            } catch (_) {}
+          }
+          requestAnimationFrame(() => setTimeout(finish, 30));
+        });
+      }
+
       function seekToTimeExact(timeSec) {
         return new Promise((resolve) => {
           const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
-          if (Math.abs(sourceVideo.currentTime - clamped) < 0.003 && sourceVideo.readyState >= 2) {
-            resolve();
-            return;
-          }
           let done = false;
-          const finish = () => {
+          const finish = async () => {
             if (done) return;
             done = true;
             clearTimeout(timer);
             sourceVideo.removeEventListener("seeked", finish);
+            await waitNextVideoFrameOrTick(120);
             resolve();
           };
           const timer = setTimeout(finish, 1800);
           sourceVideo.addEventListener("seeked", finish, { once: true });
           try {
             sourceVideo.currentTime = clamped;
+            if (Math.abs(sourceVideo.currentTime - clamped) < 0.002 && sourceVideo.readyState >= 2) {
+              finish();
+            }
           } catch (_) {
             finish();
           }
@@ -1934,6 +1969,12 @@
         for (let i = 0; i < totalFrames; i++) {
           await seekToTimeExact(times[i]);
           drawCroppedFrameToCanvas(ctx, outW, outH);
+
+          if (isCanvasMostlyBlack(ctx, outW, outH)) {
+            await waitNextVideoFrameOrTick(180);
+            drawCroppedFrameToCanvas(ctx, outW, outH);
+          }
+
           orderedBuffers[i] = canvasToPngBytes(canvas);
 
           const pct = Math.round(((i + 1) / totalFrames) * 80);
