@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#16a34a" />
-  <title>Bedrock UI Mod Maker</title>
-  <!-- JSZip để đóng gói .mcpack trực tiếp trên điện thoại -->
+  <meta name="theme-color" content="#7c3aed" />
+  <title>Bedrock Animated UI Maker</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
-      --green: #16a34a;
-      --green-dark: #15803d;
-      --bg: #0f172a;
-      --panel: #1e293b;
+      --accent: #8b5cf6;
+      --accent-dark: #6d28d9;
+      --bg: #090d16;
+      --card: #131b2e;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
+      --border: #26324d;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,22 +28,21 @@
     }
 
     header {
-      background: linear-gradient(90deg, var(--green-dark), var(--green));
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
       padding: 14px 16px;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+      align-items: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.4);
     }
 
-    .tag {
-      font-size: 11px;
-      background: rgba(0,0,0,0.28);
-      padding: 4px 8px;
+    .badge {
+      background: rgba(0,0,0,0.3);
+      padding: 4px 9px;
       border-radius: 999px;
-      font-weight: 700;
+      font-size: 11px;
     }
 
     .container {
@@ -54,7 +52,7 @@
     }
 
     .card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -64,8 +62,8 @@
     .title {
       font-size: 14px;
       font-weight: 700;
+      color: #c4b5fd;
       margin-bottom: 10px;
-      color: #86efac;
     }
 
     label {
@@ -81,9 +79,24 @@
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: #090d16;
       color: var(--text);
       font-size: 14px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px dashed #6d28d9;
+      border-radius: 10px;
+      background: #090d16;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
     }
 
     .grid-2 {
@@ -92,117 +105,88 @@
       gap: 10px;
     }
 
-    input[type="color"] {
-      width: 100%;
-      height: 40px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #0f172a;
-      padding: 2px;
-      cursor: pointer;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--green);
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-top: 8px;
-      font-size: 13.5px;
-    }
-
-    .check-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--green);
-    }
-
-    /* Mô phỏng xem trước màn hình HUD */
-    .hud-preview {
+    .preview-stage {
       position: relative;
-      height: 190px;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border: 2px solid #334155;
       border-radius: 12px;
       overflow: hidden;
-      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 55%, #166534 55%, #14532d 100%);
-      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mc-overlay-mock {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .mc-logo {
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+
+    .mc-btn-mock {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255,255,255,0.45);
+      padding: 6px 28px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+
+    .status {
+      font-size: 12.5px;
+      color: #a7f3d0;
       margin-top: 8px;
     }
 
-    .hud-top-bar {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
     }
 
-    .hud-box {
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.25);
-    }
-
-    .hotbar {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 3px;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.3);
-    }
-
-    .slot {
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(0,0,0,0.25);
-    }
-
-    .slot.active {
-      border: 2px solid #facc15;
-      transform: translateY(-2px);
-    }
-
-    .btn-build {
+    .btn-export {
       width: 100%;
       padding: 14px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(90deg, var(--green), #22c55e);
+      background: linear-gradient(90deg, #16a34a, #22c55e);
       color: #052e16;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.3);
     }
 
-    .btn-build:active { transform: scale(0.98); }
-
-    pre {
-      background: #020617;
-      color: #a7f3d0;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 11.5px;
-      overflow-x: auto;
-      max-height: 210px;
-      border: 1px solid #1e293b;
+    .btn-primary:disabled, .btn-export:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .tip {
@@ -211,93 +195,111 @@
       line-height: 1.5;
       margin-top: 8px;
     }
+
+    pre {
+      background: #020617;
+      color: #ddd6fe;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 180px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
   <header>
-    <span>🧱 Bedrock UI Mod Maker</span>
-    <span class="tag">.MCPACK</span>
+    <span>🎬 Bedrock Animated UI</span>
+    <span class="badge">Video / Ảnh ➔ .MCPACK</span>
   </header>
 
   <div class="container">
-    <!-- Xem trước trực tiếp -->
+    <!-- Bước 1: Chọn Video hoặc Ảnh -->
     <div class="card">
-      <div class="title">👁️ Xem trước giao diện HUD</div>
-      <div id="hudPreview" class="hud-preview">
-        <div class="hud-top-bar">
-          <div id="prevCoord" class="hud-box">📍 120, 64, -80</div>
-          <div id="prevHearts" class="hud-box">❤️❤️❤️❤️❤️</div>
-        </div>
-        <div id="prevHotbar" class="hotbar">
-          <div class="slot active"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-          <div class="slot"></div>
-        </div>
-      </div>
-      <div class="tip">Khung mô phỏng để bạn canh màu nền, độ trong suốt và bố cục HUD trước khi xuất file.</div>
-    </div>
-
-    <!-- Cấu hình Pack & UI -->
-    <div class="card">
-      <div class="title">⚙️ Tùy chỉnh thông số UI</div>
-
-      <label>Tên gói UI (Pack Name)</label>
-      <input id="packName" type="text" value="Custom Clean HUD" oninput="updatePreview()" />
-
-      <label>Mô tả gói</label>
-      <input id="packDesc" type="text" value="Tạo bằng Bedrock UI Mod Maker" />
+      <div class="title">1. Chọn Video hoặc Ảnh nguồn</div>
+      <label>Chọn 1 Video (MP4/WebM) hoặc chọn nhiều Ảnh cùng lúc</label>
+      <input id="mediaInput" type="file" accept="video/*,image/*" multiple onchange="handleMediaSelect()" />
 
       <div class="grid-2">
         <div>
-          <label>Màu khung UI</label>
-          <input id="uiColor" type="color" value="#0f172a" oninput="updatePreview()" />
+          <label>Số khung hình cắt (<span id="frameCountLabel">16</span> frames)</label>
+          <input id="frameCount" type="range" min="4" max="32" value="16" oninput="document.getElementById('frameCountLabel').textContent=this.value" />
         </div>
         <div>
-          <label>Độ trong suốt (<span id="alphaVal">75</span>%)</label>
-          <input id="uiAlpha" type="range" min="15" max="100" value="75" oninput="updatePreview()" />
+          <label>Tốc độ chạy (<span id="fpsLabel">12</span> FPS)</label>
+          <input id="fpsInput" type="range" min="2" max="24" value="12" oninput="updateFps(this.value)" />
         </div>
       </div>
 
-      <label>Kiểu bo góc Hotbar</label>
-      <select id="hotbarStyle" onchange="updatePreview()">
-        <option value="rounded">Bo tròn hiện đại</option>
-        <option value="sharp">Vuông cổ điển</option>
-        <option value="pill">Bo mềm tối giản</option>
-      </select>
-
-      <div class="check-row">
-        <span>Hiển thị tọa độ nhanh trên HUD</span>
-        <input id="showCoords" type="checkbox" checked onchange="updatePreview()" />
+      <div class="grid-2">
+        <div>
+          <label>Độ phân giải xuất</label>
+          <select id="resSelect">
+            <option value="640x360">640×360 (Nhẹ, mượt máy yếu)</option>
+            <option value="854x480" selected>854×480 (Cân bằng chuẩn)</option>
+            <option value="1280x720">1280×720 (HD sắc nét)</option>
+          </select>
+        </div>
+        <div>
+          <label>Vị trí hiển thị UI</label>
+          <select id="targetScreen">
+            <option value="start_screen">Màn hình chính (Start Screen)</option>
+            <option value="hud_screen">Trong game (HUD Overlay)</option>
+          </select>
+        </div>
       </div>
 
-      <div class="check-row">
-        <span>Ẩn thanh Boss Bar / thông báo phụ</span>
-        <input id="hideBoss" type="checkbox" onchange="updatePreview()" />
-      </div>
+      <button id="btnProcess" class="btn-primary" onclick="processFrames()" disabled>⚡ TÁCH KHUNG HÌNH & TẠO CHUYỂN ĐỘNG</button>
+      <div id="statusText" class="status">Chưa chọn video hoặc ảnh.</div>
     </div>
 
-    <!-- Nút xuất file .mcpack -->
+    <!-- Bước 2: Xem trước UI chuyển động -->
     <div class="card">
-      <button class="btn-build" onclick="buildMcpack()">📦 TẢI XUỐNG GÓI UI (.MCPACK)</button>
+      <div class="title">2. Xem trước UI chuyển động</div>
+      <div class="preview-stage">
+        <canvas id="previewCanvas" width="854" height="480"></canvas>
+        <div class="mc-overlay-mock">
+          <div class="mc-logo">MINECRAFT</div>
+          <div class="mc-btn-mock">Play</div>
+          <div class="mc-btn-mock">Settings</div>
+        </div>
+      </div>
+      <div class="tip">Màn hình xem trước mô phỏng nền động chạy phía sau giao diện Minecraft Bedrock.</div>
+    </div>
+
+    <!-- Bước 3: Đóng gói .mcpack -->
+    <div class="card">
+      <div class="title">3. Xuất gói Mod UI (.mcpack)</div>
+      <label>Tên gói UI</label>
+      <input id="packName" type="text" value="Animated Custom UI" />
+
+      <button id="btnExport" class="btn-export" onclick="exportMcpack()" disabled>📦 TẢI FILE .MCPACK VỀ MÁY</button>
       <div class="tip">
-        <b>Cách cài trên điện thoại:</b> Tải xong file <code>.mcpack</code> -> bấm mở file -> chọn <b>Minecraft</b> -> vào phần <b>Tài nguyên (Resource Packs)</b> trong Cài đặt hoặc World để kích hoạt.
+        <b>Lưu ý:</b> Video càng dài hoặc chọn nhiều khung hình thì dung lượng file <code>.mcpack</code> càng lớn. Khuyên dùng video ngắn <b>2–5 giây</b> (12–20 frames) để vào game không bị lag.
       </div>
     </div>
 
-    <!-- Xem trước JSON sinh ra -->
+    <!-- Xem cấu trúc JSON UI -->
     <div class="card">
-      <div class="title">📄 Mã JSON sinh tự động (hud_screen.json)</div>
-      <pre id="jsonPreview"></pre>
+      <div class="title">📄 Cấu trúc JSON Animation sinh tự động</div>
+      <pre id="jsonCode"></pre>
     </div>
   </div>
 
+  <!-- Video ẩn để trích xuất frame -->
+  <video id="hiddenVideo" muted playsinline style="display:none;"></video>
+
   <script>
+    let extractedFrames = []; // Mảng các Blob PNG
+    let previewBitmaps = [];  // Mảng ImageBitmap để chạy preview
+    let previewIndex = 0;
+    let previewTimer = null;
+    let currentFps = 12;
+
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
     function uuid() {
       return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
         const r = (Math.random() * 16) | 0;
@@ -306,101 +308,219 @@
       });
     }
 
-    function hexToRgb(hex) {
-      const clean = hex.replace('#', '');
-      const num = parseInt(clean, 16);
-      return {
-        r: (num >> 16) & 255,
-        g: (num >> 8) & 255,
-        b: num & 255
-      };
+    function updateFps(val) {
+      currentFps = parseInt(val, 10);
+      document.getElementById('fpsLabel').textContent = currentFps;
+      startPreviewLoop();
+      updateJsonPreview();
     }
 
-    function getUiConfig() {
-      const hex = document.getElementById('uiColor').value;
-      const alphaPct = parseInt(document.getElementById('uiAlpha').value, 10);
-      const alpha = +(alphaPct / 100).toFixed(2);
-      const rgb = hexToRgb(hex);
-
-      return {
-        name: document.getElementById('packName').value.trim() || 'Custom Bedrock UI',
-        desc: document.getElementById('packDesc').value.trim() || 'Bedrock UI Resource Pack',
-        hex,
-        rgb,
-        alphaPct,
-        alpha,
-        hotbarStyle: document.getElementById('hotbarStyle').value,
-        showCoords: document.getElementById('showCoords').checked,
-        hideBoss: document.getElementById('hideBoss').checked
-      };
+    function handleMediaSelect() {
+      const files = document.getElementById('mediaInput').files;
+      if (!files || !files.length) return;
+      document.getElementById('btnProcess').disabled = false;
+      document.getElementById('statusText').textContent = `Đã chọn ${files.length} tệp. Bấm "Tách khung hình & tạo chuyển động".`;
     }
 
-    function generateHudJson(cfg) {
-      const rNorm = +(cfg.rgb.r / 255).toFixed(3);
-      const gNorm = +(cfg.rgb.g / 255).toFixed(3);
-      const bNorm = +(cfg.rgb.b / 255).toFixed(3);
+    async function processFrames() {
+      const files = Array.from(document.getElementById('mediaInput').files || []);
+      if (!files.length) return;
 
-      const obj = {
-        "namespace": "hud",
-        "custom_ui_theme_panel": {
-          "type": "panel",
-          "alpha": cfg.alpha,
-          "color": [rNorm, gNorm, bNorm],
-          "hotbar_style": cfg.hotbarStyle,
-          "show_coordinates": cfg.showCoords,
-          "hide_boss_bar": cfg.hideBoss
+      const btnProcess = document.getElementById('btnProcess');
+      const btnExport = document.getElementById('btnExport');
+      const status = document.getElementById('statusText');
+
+      btnProcess.disabled = true;
+      btnExport.disabled = true;
+      extractedFrames = [];
+      previewBitmaps = [];
+
+      const [outW, outH] = document.getElementById('resSelect').value.split('x').map(Number);
+      canvas.width = outW;
+      canvas.height = outH;
+
+      try {
+        if (files[0].type.startsWith('video/')) {
+          const totalFrames = parseInt(document.getElementById('frameCount').value, 10);
+          await extractFromVideo(files[0], totalFrames, outW, outH, status);
+        } else {
+          await extractFromImages(files, outW, outH, status);
         }
-      };
 
-      if (cfg.hideBoss) {
-        obj["boss_hud_panel"] = {
-          "enabled": false
+        status.textContent = `✅ Hoàn tất ${extractedFrames.length} khung hình động! Sẵn sàng xuất .mcpack.`;
+        btnExport.disabled = false;
+        startPreviewLoop();
+        updateJsonPreview();
+      } catch (err) {
+        status.textContent = '❌ Lỗi xử lý tệp: ' + (err.message || 'Không đọc được định dạng này.');
+      } finally {
+        btnProcess.disabled = false;
+      }
+    }
+
+    function extractFromVideo(file, totalFrames, w, h, statusEl) {
+      return new Promise((resolve, reject) => {
+        const video = document.getElementById('hiddenVideo');
+        const url = URL.createObjectURL(file);
+        video.src = url;
+
+        video.onloadedmetadata = async () => {
+          const duration = Math.min(video.duration || 3, 12); // Giới hạn tối đa 12s đầu để tránh tràn RAM điện thoại
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = w;
+          offCanvas.height = h;
+          const offCtx = offCanvas.getContext('2d');
+
+          for (let i = 0; i < totalFrames; i++) {
+            const t = (duration * i) / totalFrames;
+            statusEl.textContent = `⏳ Đang cắt khung hình ${i + 1}/${totalFrames}...`;
+            await seekVideo(video, t);
+            offCtx.drawImage(video, 0, 0, w, h);
+
+            const blob = await new Promise(r => offCanvas.toBlob(r, 'image/png'));
+            extractedFrames.push(blob);
+            const bmp = await createImageBitmap(offCanvas);
+            previewBitmaps.push(bmp);
+          }
+
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+
+        video.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Trình duyệt không giải mã được video này.'));
+        };
+      });
+    }
+
+    function seekVideo(video, time) {
+      return new Promise(resolve => {
+        const onSeeked = () => {
+          video.removeEventListener('seeked', onSeeked);
+          resolve();
+        };
+        video.addEventListener('seeked', onSeeked);
+        video.currentTime = time;
+      });
+    }
+
+    async function extractFromImages(files, w, h, statusEl) {
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = w;
+      offCanvas.height = h;
+      const offCtx = offCanvas.getContext('2d');
+
+      for (let i = 0; i < files.length; i++) {
+        statusEl.textContent = `⏳ Đang xử lý ảnh ${i + 1}/${files.length}...`;
+        const bmp = await createImageBitmap(files[i]);
+        offCtx.clearRect(0, 0, w, h);
+        offCtx.drawImage(bmp, 0, 0, w, h);
+
+        const blob = await new Promise(r => offCanvas.toBlob(r, 'image/png'));
+        extractedFrames.push(blob);
+        const frameBmp = await createImageBitmap(offCanvas);
+        previewBitmaps.push(frameBmp);
+      }
+    }
+
+    function startPreviewLoop() {
+      if (previewTimer) clearInterval(previewTimer);
+      if (!previewBitmaps.length) return;
+      previewIndex = 0;
+      previewTimer = setInterval(() => {
+        const bmp = previewBitmaps[previewIndex % previewBitmaps.length];
+        ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        previewIndex++;
+      }, Math.round(1000 / currentFps));
+    }
+
+    function buildUiJson() {
+      const count = Math.max(1, extractedFrames.length || parseInt(document.getElementById('frameCount').value, 10));
+      const frameDuration = +(1 / currentFps).toFixed(3);
+      const target = document.getElementById('targetScreen').value;
+
+      // Tạo danh sách các frame texture & animation flipbook
+      const framesObj = {};
+      for (let i = 0; i < count; i++) {
+        const nextIdx = (i + 1) % count;
+        framesObj[`anim_frame_${i}`] = {
+          type: "image",
+          texture: `textures/ui/anim_frames/frame_${i}`,
+          size: ["100%", "100%"],
+          anims: [`@custom_anim_ui.step_${i}`]
+        };
+        framesObj[`step_${i}`] = {
+          anim_type: "wait",
+          duration: frameDuration,
+          next: `@custom_anim_ui.step_${nextIdx}`
         };
       }
 
-      return JSON.stringify(obj, null, 2);
+      const controlsList = Array.from({ length: count }, (_, i) => ({
+        [`frame_${i}@custom_anim_ui.anim_frame_${i}`]: {}
+      }));
+
+      return {
+        targetFile: target === 'start_screen' ? 'ui/start_screen.json' : 'ui/hud_screen.json',
+        namespaceJson: {
+          namespace: "custom_anim_ui",
+          animated_background_root: {
+            type: "panel",
+            size: ["100%", "100%"],
+            layer: -10,
+            controls: controlsList
+          },
+          ...framesObj
+        },
+        hookJson: target === 'start_screen'
+          ? {
+              namespace: "start",
+              "start_screen_content": {
+                modifications: [
+                  {
+                    array_name: "controls",
+                    operation: "insert_front",
+                    value: [{ "custom_bg@custom_anim_ui.animated_background_root": {} }]
+                  }
+                ]
+              }
+            }
+          : {
+              namespace: "hud",
+              "root_panel": {
+                modifications: [
+                  {
+                    array_name: "controls",
+                    operation: "insert_front",
+                    value: [{ "custom_hud_bg@custom_anim_ui.animated_background_root": {} }]
+                  }
+                ]
+              }
+            }
+      };
     }
 
-    function updatePreview() {
-      const cfg = getUiConfig();
-      document.getElementById('alphaVal').textContent = cfg.alphaPct;
-
-      const rgba = `rgba(${cfg.rgb.r}, ${cfg.rgb.g}, ${cfg.rgb.b}, ${cfg.alpha})`;
-      const radiusMap = { rounded: '8px', sharp: '0px', pill: '16px' };
-      const slotRadiusMap = { rounded: '4px', sharp: '0px', pill: '9px' };
-
-      const hotbarEl = document.getElementById('prevHotbar');
-      hotbarEl.style.background = rgba;
-      hotbarEl.style.borderRadius = radiusMap[cfg.hotbarStyle] || '8px';
-
-      document.querySelectorAll('#prevHotbar .slot').forEach(s => {
-        s.style.borderRadius = slotRadiusMap[cfg.hotbarStyle] || '4px';
-      });
-
-      const coordEl = document.getElementById('prevCoord');
-      coordEl.style.background = rgba;
-      coordEl.style.display = cfg.showCoords ? 'block' : 'none';
-
-      const heartsEl = document.getElementById('prevHearts');
-      heartsEl.style.background = rgba;
-
-      document.getElementById('jsonPreview').textContent = generateHudJson(cfg);
+    function updateJsonPreview() {
+      const generated = buildUiJson();
+      document.getElementById('jsonCode').textContent = JSON.stringify(generated.hookJson, null, 2);
     }
 
-    async function buildMcpack() {
-      if (typeof JSZip === 'undefined') {
-        alert('Chưa tải được thư viện JSZip. Hãy kiểm tra kết nối mạng rồi thử lại.');
+    async function exportMcpack() {
+      if (!extractedFrames.length) {
+        alert('Hãy chọn video/ảnh và bấm tách khung hình trước.');
         return;
       }
 
-      const cfg = getUiConfig();
+      const packName = document.getElementById('packName').value.trim() || 'Animated Custom UI';
       const zip = new JSZip();
+      const generated = buildUiJson();
 
       const manifest = {
         format_version: 2,
         header: {
-          name: cfg.name,
-          description: cfg.desc,
+          name: packName,
+          description: `Animated UI (${extractedFrames.length} frames @ ${currentFps} FPS)`,
           uuid: uuid(),
           version: [1, 0, 0],
           min_engine_version: [1, 20, 0]
@@ -416,29 +536,36 @@
 
       const uiDefs = {
         ui_defs: [
-          "ui/custom_hud_theme.json"
+          "ui/custom_anim_ui.json"
         ]
       };
 
       zip.file("manifest.json", JSON.stringify(manifest, null, 2));
       zip.file("ui/_ui_defs.json", JSON.stringify(uiDefs, null, 2));
-      zip.file("ui/custom_hud_theme.json", generateHudJson(cfg));
+      zip.file("ui/custom_anim_ui.json", JSON.stringify(generated.namespaceJson, null, 2));
+      zip.file(generated.targetFile, JSON.stringify(generated.hookJson, null, 2));
+
+      // Đóng gói toàn bộ frame PNG vào textures/ui/anim_frames/
+      extractedFrames.forEach((blob, idx) => {
+        zip.file(`textures/ui/anim_frames/frame_${idx}.png`, blob);
+      });
+
+      // Dùng frame đầu tiên làm pack_icon.png
+      zip.file("pack_icon.png", extractedFrames[0]);
 
       const blob = await zip.generateAsync({ type: "blob" });
-      const safeName = cfg.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'bedrock_ui';
-      const fileName = `${safeName}.mcpack`;
-
+      const safeName = packName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'animated_ui';
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = fileName;
+      a.download = `${safeName}.mcpack`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
-    updatePreview();
+    updateJsonPreview();
   </script>
 </body>
 </html>
