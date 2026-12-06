@@ -111,6 +111,7 @@
       touch-action: none;
       user-select: none;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      contain: layout style paint;
     }
 
     .preview-frame:active {
@@ -134,7 +135,7 @@
       height: 28%;
       background: #ffffff;
       box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
-      transition: transform 0.2s ease, background-color 0.2s ease;
+      will-change: transform;
     }
 
     .demo-block-2 {
@@ -145,7 +146,7 @@
       height: 28%;
       background: #ff00ff;
       box-shadow: 0 0 28px rgba(255, 0, 255, 0.45);
-      transition: transform 0.2s ease, background-color 0.2s ease;
+      will-change: transform;
     }
 
     .media-layer {
@@ -157,6 +158,7 @@
       max-width: none;
       max-height: none;
       z-index: 2;
+      will-change: transform;
     }
 
     .betmc-ui-overlay {
@@ -171,28 +173,27 @@
       position: absolute;
       left: 3.4%;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translate3d(0, -50%, 0);
       display: flex;
       flex-direction: column;
       gap: clamp(3px, 0.45vw, 7px);
-      width: 24%;
+      width: auto;
+      max-width: 34%;
     }
 
     .betmc-menu-btn {
       display: flex;
       align-items: center;
       gap: clamp(6px, 0.8vw, 12px);
-      padding: clamp(2px, 0.35vw, 6px) clamp(4px, 0.6vw, 9px);
-      border-radius: 3px;
+      padding: clamp(2px, 0.35vw, 6px) clamp(6px, 0.7vw, 10px);
+      border-radius: 4px;
       color: #f8fafc;
       font-weight: 800;
       font-size: clamp(9px, 1.15vw, 15px);
       line-height: 1.25;
       text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.95);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      will-change: transform, background-color;
     }
 
     .betmc-menu-icon {
@@ -209,17 +210,17 @@
 
     .ui-motion-active .betmc-menu-btn {
       animation: betmcRowWave var(--ui-cycle, 2.4s) ease-in-out infinite;
-      animation-delay: calc(var(--btn-idx, 0) * 0.1s);
+      animation-delay: calc(var(--btn-idx, 0) * -0.18s);
     }
 
     @keyframes betmcRowWave {
       0%, 100% {
-        transform: translateX(0px);
-        background: transparent;
+        transform: translate3d(0px, 0, 0);
+        background-color: transparent;
       }
       50% {
-        transform: translateX(4px);
-        background: rgba(255, 255, 255, 0.12);
+        transform: translate3d(5px, 0, 0);
+        background-color: rgba(255, 255, 255, 0.14);
       }
     }
 
@@ -239,7 +240,7 @@
       right: 2.2%;
       top: 3.5%;
       z-index: 6;
-      background: rgba(9, 12, 16, 0.75);
+      background: rgba(9, 12, 16, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #e2e8f0;
       font-size: 0.75rem;
@@ -397,7 +398,7 @@
   <header class="app-header">
     <div>
       <h1>BetMC Start Screen Mod Builder</h1>
-      <p>Tốc độ frame bám đúng FPS video, xếp frame chuẩn thứ tự, xuất `.mcpack` với UUID mới mỗi lần xuất</p>
+      <p>Xem trước UI BetMC mượt mà, tốc độ frame bám đúng FPS video, xếp frame chuẩn thứ tự, xuất `.mcpack` với UUID mới</p>
     </div>
     <span class="badge">BETMC UI • AUTO NEW UUID</span>
   </header>
@@ -688,7 +689,7 @@
 
     function syncUiMotionSpeed() {
       const stepSec = getVideoFrameStepSec();
-      const cycleSec = Math.max(1.2, Math.min(5.0, stepSec * 24)).toFixed(2);
+      const cycleSec = Math.max(1.4, Math.min(4.5, stepSec * 24)).toFixed(2);
       betmcUiOverlay.style.setProperty("--ui-cycle", `${cycleSec}s`);
     }
 
@@ -697,14 +698,17 @@
       const safeIdx = ((idx % totalDemo) + totalDemo) % totalDemo;
       state.currentFrameIdx = safeIdx;
       const d = DEMO_FRAMES[safeIdx];
+      const zoomFactor = state.zoomPercent / 100;
+      const px = (state.panX * 0.35).toFixed(1);
+      const py = (state.panY * 0.35).toFixed(1);
 
       demoBlock1.style.left = d.b1x;
       demoBlock1.style.top = d.b1y;
-      demoBlock1.style.transform = `translate(${state.panX * 0.35}px, ${state.panY * 0.35}px) scale(${(state.zoomPercent / 100) * d.s1})`;
+      demoBlock1.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${(zoomFactor * d.s1).toFixed(3)})`;
 
       demoBlock2.style.left = d.b2x;
       demoBlock2.style.top = d.b2y;
-      demoBlock2.style.transform = `translate(${state.panX * 0.35}px, ${state.panY * 0.35}px) scale(${(state.zoomPercent / 100) * d.s2})`;
+      demoBlock2.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${(zoomFactor * d.s2).toFixed(3)})`;
 
       framePill.textContent = `Demo Frame #${safeIdx + 1} / ${totalDemo} (${state.fps} FPS)`;
     }
@@ -739,19 +743,26 @@
       state.currentFrameIdx = Math.min(state.currentFrameIdx, Math.max(0, totalFrames - 1));
     }
 
-    function showFrameByIndex(idx) {
-      if (state.mediaType === "video") {
-        const total = state.frameTimes.length;
-        if (!total) return;
-        const safeIdx = ((idx % total) + total) % total;
-        state.currentFrameIdx = safeIdx;
-        const targetTime = state.frameTimes[safeIdx];
-        if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.008) {
+    function syncVideoToFrame(idx, forceSeek) {
+      const total = state.frameTimes.length;
+      if (!total) return;
+      const safeIdx = ((idx % total) + total) % total;
+      state.currentFrameIdx = safeIdx;
+      const targetTime = state.frameTimes[safeIdx];
+
+      if (forceSeek || !state.isPlaying) {
+        if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.015) {
           try {
             sourceVideo.currentTime = targetTime;
           } catch (_) {}
         }
-        framePill.textContent = `Frame #${safeIdx + 1} / ${total} (${state.fps} FPS)`;
+      }
+      framePill.textContent = `Frame #${safeIdx + 1} / ${total} (${state.fps} FPS)`;
+    }
+
+    function showFrameByIndex(idx, forceSeek = false) {
+      if (state.mediaType === "video") {
+        syncVideoToFrame(idx, forceSeek);
       } else if (state.mediaType === "image") {
         framePill.textContent = `Frame #1 / 1 (${state.fps} FPS)`;
       } else {
@@ -765,7 +776,7 @@
       stopPreviewLoop();
       if (state.mediaType === "video") {
         sourceVideo.pause();
-        showFrameByIndex(state.currentFrameIdx + delta);
+        showFrameByIndex(state.currentFrameIdx + delta, true);
       } else if (!state.mediaType) {
         renderDemoFrame(state.currentFrameIdx + delta);
       }
@@ -796,11 +807,13 @@
 
       const activeEl = state.mediaType === "video" ? sourceVideo : sourceImage;
       const userZoom = state.zoomPercent / 100;
-      const totalScale = state.autoCoverScale * userZoom;
+      const totalScale = (state.autoCoverScale * userZoom).toFixed(4);
+      const px = state.panX.toFixed(1);
+      const py = state.panY.toFixed(1);
 
       activeEl.style.width = `${state.mediaWidth}px`;
       activeEl.style.height = `${state.mediaHeight}px`;
-      activeEl.style.transform = `translate(-50%, -50%) translate(${state.panX}px, ${state.panY}px) scale(${totalScale})`;
+      activeEl.style.transform = `translate3d(-50%, -50%, 0) translate3d(${px}px, ${py}px, 0) scale(${totalScale})`;
     }
 
     function updateEstimates() {
@@ -866,7 +879,7 @@
       updateEstimates();
 
       if (seekNow && sourceVideo.readyState >= 1) {
-        showFrameByIndex(0);
+        showFrameByIndex(0, true);
       }
     }
 
@@ -874,21 +887,50 @@
       stopPreviewLoop();
       if (!state.isPlaying || state.isExporting) return;
 
+      if (state.mediaType === "video" && state.frameTimes.length > 0) {
+        sourceVideo.loop = false;
+        sourceVideo.play().catch(() => {});
+      }
+
       lastFrameAdvanceTime = performance.now();
 
       function tick(now) {
         if (!state.isPlaying || state.isExporting) return;
-        const frameDurationMs = getVideoFrameStepSec() * 1000;
-        const elapsed = now - lastFrameAdvanceTime;
 
-        if (elapsed >= frameDurationMs) {
-          lastFrameAdvanceTime = now - Math.min(elapsed, frameDurationMs);
-          if (state.mediaType === "video" && state.frameTimes.length > 0) {
-            showFrameByIndex(state.currentFrameIdx + 1);
-          } else if (!state.mediaType) {
+        if (state.mediaType === "video" && state.frameTimes.length > 0) {
+          const segStart = state.frameTimes[0];
+          const segEnd = Math.min(
+            state.videoDuration,
+            Math.min(state.trimEnd, state.trimStart + MAX_TRIM_SECONDS)
+          );
+          const curT = sourceVideo.currentTime;
+
+          if (sourceVideo.ended || curT >= segEnd - 0.02) {
+            sourceVideo.currentTime = segStart;
+            if (sourceVideo.paused) {
+              sourceVideo.play().catch(() => {});
+            }
+          }
+
+          let activeIdx = 0;
+          for (let i = 0; i < state.frameTimes.length; i++) {
+            if (curT + 0.004 >= state.frameTimes[i]) {
+              activeIdx = i;
+            } else {
+              break;
+            }
+          }
+          state.currentFrameIdx = activeIdx;
+          framePill.textContent = `Frame #${activeIdx + 1} / ${state.frameTimes.length} (${state.fps} FPS)`;
+        } else if (!state.mediaType) {
+          const frameDurationMs = getVideoFrameStepSec() * 1000;
+          const elapsed = now - lastFrameAdvanceTime;
+          if (elapsed >= frameDurationMs) {
+            lastFrameAdvanceTime = now - Math.min(elapsed, frameDurationMs);
             renderDemoFrame(state.currentFrameIdx + 1);
           }
         }
+
         previewRafId = requestAnimationFrame(tick);
       }
 
@@ -948,7 +990,7 @@
       applyTransformToLayer();
       buildFrameTimeline();
       updateEstimates();
-      showFrameByIndex(0);
+      showFrameByIndex(0, true);
       exportBtn.disabled = false;
       statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Chọn tối đa ${MAX_TRIM_SECONDS}s.`;
       startPreviewLoop();
@@ -1019,7 +1061,7 @@
           applyTransformToLayer();
           buildFrameTimeline();
           updateEstimates();
-          showFrameByIndex(0);
+          showFrameByIndex(0, false);
           exportBtn.disabled = false;
           statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Sẵn sàng xuất .mcpack.`;
           startPreviewLoop();
@@ -1088,8 +1130,424 @@
         startPreviewLoop();
       } else {
         stopPreviewLoop();
+        if (state.mediaType === "video") {
+          sourceVideo.pause();
+        }
       }
     });
 
     trimStartInput.addEventListener("input", () => {
-      const s = Math.max(0, parseFloat(trimStartInput.value)
+      const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
+      const e = Math.min(state.videoDuration, Math.max(s + 0.1, parseFloat(trimEndInput.value) || state.trimEnd));
+      updateTrimLabelsOnly(s, Math.min(e, s + MAX_TRIM_SECONDS));
+    });
+    trimEndInput.addEventListener("input", () => {
+      const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
+      const e = Math.min(state.videoDuration, parseFloat(trimEndInput.value) || s + 0.1);
+      updateTrimLabelsOnly(Math.max(s, e - MAX_TRIM_SECONDS), e);
+    });
+
+    trimStartInput.addEventListener("change", () => commitTrimValues("start", true));
+    trimEndInput.addEventListener("change", () => commitTrimValues("end", true));
+
+    trimScrubRange.addEventListener("input", () => {
+      const startVal = parseFloat(trimScrubRange.value) || 0;
+      const currentSpan = Math.min(MAX_TRIM_SECONDS, Math.max(0.5, state.trimEnd - state.trimStart));
+      const endVal = Math.min(state.videoDuration, startVal + currentSpan);
+      state.trimStart = Number(startVal.toFixed(2));
+      state.trimEnd = Number(endVal.toFixed(2));
+      trimStartInput.value = state.trimStart;
+      trimEndInput.value = state.trimEnd;
+      updateTrimLabelsOnly(state.trimStart, state.trimEnd);
+      buildFrameTimeline();
+      showFrameByIndex(0, true);
+    });
+
+    fpsRange.addEventListener("input", () => {
+      state.fps = parseInt(fpsRange.value, 10);
+      syncUiMotionSpeed();
+      buildFrameTimeline();
+      updateEstimates();
+      showFrameByIndex(state.currentFrameIdx, false);
+      if (state.isPlaying) {
+        startPreviewLoop();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.mediaType) {
+        computeAutoCoverScale();
+        applyTransformToLayer();
+      }
+    });
+
+    function drawCroppedFrameToCanvas(ctx, outW, outH) {
+      const frameRect = previewFrame.getBoundingClientRect();
+      const ratioToExport = outW / frameRect.width;
+
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, outW, outH);
+
+      const totalScale = state.autoCoverScale * (state.zoomPercent / 100);
+      const centerX = (frameRect.width / 2 + state.panX) * ratioToExport;
+      const centerY = (frameRect.height / 2 + state.panY) * ratioToExport;
+      const drawW = state.mediaWidth * totalScale * ratioToExport;
+      const drawH = state.mediaHeight * totalScale * ratioToExport;
+
+      const sourceEl = state.mediaType === "video" ? sourceVideo : sourceImage;
+      ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+    }
+
+    function canvasToPngBuffer(canvas) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            reject(new Error("Không tạo được ảnh PNG từ canvas."));
+            return;
+          }
+          try {
+            resolve(await blob.arrayBuffer());
+          } catch (err) {
+            reject(err);
+          }
+        }, "image/png");
+      });
+    }
+
+    function seekToTimeExact(timeSec) {
+      return new Promise((resolve) => {
+        const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
+        if (Math.abs(sourceVideo.currentTime - clamped) < 0.003 && sourceVideo.readyState >= 2) {
+          resolve();
+          return;
+        }
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          sourceVideo.removeEventListener("seeked", finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, 1500);
+        sourceVideo.addEventListener("seeked", finish, { once: true });
+        sourceVideo.currentTime = clamped;
+      });
+    }
+
+    async function captureOrderedVideoFrames(canvas, ctx, outW, outH) {
+      buildFrameTimeline();
+      const times = state.frameTimes;
+      const totalFrames = times.length;
+      const orderedBuffers = new Array(totalFrames);
+
+      sourceVideo.pause();
+      sourceVideo.muted = true;
+
+      for (let i = 0; i < totalFrames; i++) {
+        await seekToTimeExact(times[i]);
+        drawCroppedFrameToCanvas(ctx, outW, outH);
+        orderedBuffers[i] = await canvasToPngBuffer(canvas);
+
+        const pct = Math.round(((i + 1) / totalFrames) * 80);
+        progressFill.style.width = `${pct}%`;
+        statusBox.textContent = `Đang tách frame ${i + 1}/${totalFrames} (${times[i].toFixed(2)}s)...`;
+      }
+
+      return orderedBuffers;
+    }
+
+    function uuidV4() {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === "x" ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    function stripJsonComments(text) {
+      return text.replace(/^\s*\/\/.*$/gm, "");
+    }
+
+    function buildBetmcBgCommonJson(frameCount) {
+      const controls = [];
+      for (let i = 1; i <= frameCount; i++) {
+        const key = String(i).padStart(2, "0");
+        controls.push({
+          [`${key}@betmc_background.betmc_animation_bg_path`]: {
+            $betmc_image_frame: `betmc_img_${i}`
+          }
+        });
+      }
+
+      const rootObj = {
+        namespace: "betmc_background",
+        betmc_setting_static_background: {
+          "@betmc_common.betmc_setting_scr_background": {
+            $betmc_scr_backround_path: "betmc_background/betmc_background_static"
+          }
+        },
+        betmc_static_background_not_use_gradient: {
+          "@betmc_common.betmc_scr_bg_not_use_gradient": {
+            $betmc_scr_backround_path: "betmc_background/betmc_background_static"
+          }
+        },
+        betmc_static_background: {
+          "@betmc_common.betmc_scr_background": {
+            $betmc_scr_backround_path: "betmc_background/betmc_background_static"
+          }
+        },
+        betmc_animation_bg_path: {
+          type: "image",
+          fill: true,
+          texture: "('betmc_background/betmc_background_frame/' + $betmc_image_frame + '_frame')"
+        },
+        "betmc_animation_bg_anim@betmc_config.betmc_main_config": {
+          anim_type: "offset",
+          easing: "linear",
+          duration: "$betmc_frame_duration",
+          from: "$betmc_animation_bg_offset",
+          to: "$betmc_animation_bg_offset"
+        },
+        betmc_animation_background_frame: {
+          type: "stack_panel",
+          size: ["100%", "100%"],
+          anchor_from: "top_left",
+          anchor_to: "top_left",
+          offset: "@betmc_background.animation_frame_000",
+          controls
+        }
+      };
+
+      const pad3 = (n) => String(n).padStart(3, "0");
+      for (let idx = 0; idx < frameCount; idx++) {
+        const curName = `animation_frame_${pad3(idx)}@betmc_background.betmc_animation_bg_anim`;
+        const nextIdx = idx + 1 < frameCount ? idx + 1 : 0;
+        rootObj[curName] = {
+          $betmc_animation_bg_offset: [0, `${-(idx * 100)}%`],
+          next: `@betmc_background.animation_frame_${pad3(nextIdx)}`
+        };
+      }
+
+      return JSON.stringify(rootObj, null, 2);
+    }
+
+    async function buildPackFromTemplate(zipOut, frameCount, frameStepSec, packTitle) {
+      const headerUuid = uuidV4();
+      const moduleUuid = uuidV4();
+      const durVal = Number(Math.max(0.01, frameStepSec).toFixed(4));
+      const tpl = state.templateZip;
+
+      if (tpl) {
+        for (const entry of Object.values(tpl.files)) {
+          if (entry.dir) continue;
+          const p = entry.name;
+          if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
+          if (p === "betmc_background/betmc_background_static.png") continue;
+          const data = await entry.async("uint8array");
+          zipOut.file(p, data);
+        }
+      }
+
+      let manifestObj = null;
+      if (tpl?.file("manifest.json")) {
+        try {
+          const rawManifest = await tpl.file("manifest.json").async("string");
+          manifestObj = JSON.parse(stripJsonComments(rawManifest));
+        } catch (_) {
+          manifestObj = null;
+        }
+      }
+
+      if (!manifestObj || typeof manifestObj !== "object") {
+        manifestObj = {
+          format_version: 2,
+          header: {},
+          modules: [{ type: "resources", version: [0, 0, 1] }]
+        };
+      }
+
+      manifestObj.header = manifestObj.header || {};
+      manifestObj.header.name = packTitle;
+      manifestObj.header.description = `${packTitle} (${state.fps} FPS)`;
+      manifestObj.header.uuid = headerUuid;
+      if (!Array.isArray(manifestObj.header.version)) manifestObj.header.version = [0, 0, 1];
+      if (!Array.isArray(manifestObj.header.min_engine_version)) manifestObj.header.min_engine_version = [1, 17, 0];
+
+      if (!Array.isArray(manifestObj.modules) || manifestObj.modules.length === 0) {
+        manifestObj.modules = [{ type: "resources", version: [0, 0, 1] }];
+      }
+      manifestObj.modules[0].uuid = moduleUuid;
+      manifestObj.modules[0].description = packTitle;
+      if (!Array.isArray(manifestObj.modules[0].version)) manifestObj.modules[0].version = [0, 0, 1];
+
+      zipOut.file("manifest.json", JSON.stringify(manifestObj, null, 2));
+
+      let cfgText = null;
+      if (tpl?.file("betmc_config/config.json")) {
+        try {
+          cfgText = await tpl.file("betmc_config/config.json").async("string");
+        } catch (_) {
+          cfgText = null;
+        }
+      }
+
+      if (cfgText) {
+        if (/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/.test(cfgText)) {
+          cfgText = cfgText.replace(/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/, `$1${durVal}`);
+        } else {
+          try {
+            const parsedCfg = JSON.parse(stripJsonComments(cfgText));
+            parsedCfg.betmc_main_config = parsedCfg.betmc_main_config || {};
+            parsedCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+            cfgText = JSON.stringify(parsedCfg, null, 2);
+          } catch (_) {
+            const fallbackCfg = JSON.parse(DEFAULT_BETMC_CONFIG);
+            fallbackCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+            cfgText = JSON.stringify(fallbackCfg, null, 2);
+          }
+        }
+        zipOut.file("betmc_config/config.json", cfgText);
+      } else {
+        const fallbackCfg = JSON.parse(DEFAULT_BETMC_CONFIG);
+        fallbackCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+        zipOut.file("betmc_config/config.json", JSON.stringify(fallbackCfg, null, 2));
+      }
+
+      zipOut.file("betmc_ui/betmc_common/betmc_bg_common.json", buildBetmcBgCommonJson(frameCount));
+
+      const frameTexturePaths = [];
+      for (let i = 1; i <= frameCount; i++) {
+        frameTexturePaths.push(`betmc_background/betmc_background_frame/betmc_img_${i}_frame`);
+      }
+
+      let texListItems = [];
+      if (tpl?.file("textures/textures_list.json")) {
+        try {
+          const rawTexList = await tpl.file("textures/textures_list.json").async("string");
+          const parsedTex = JSON.parse(stripJsonComments(rawTexList));
+          if (Array.isArray(parsedTex)) {
+            texListItems = parsedTex.filter(
+              (item) => typeof item === "string" && !item.startsWith("betmc_background/betmc_background_frame/")
+            );
+          }
+        } catch (_) {
+          texListItems = [];
+        }
+      }
+      zipOut.file("textures/textures_list.json", JSON.stringify(texListItems.concat(frameTexturePaths), null, 2));
+
+      if (tpl?.file("contents.json")) {
+        try {
+          const rawContents = await tpl.file("contents.json").async("string");
+          const parsedContents = JSON.parse(stripJsonComments(rawContents));
+          const existingList = Array.isArray(parsedContents?.content) ? parsedContents.content : [];
+          const filteredContents = existingList.filter(
+            (item) =>
+              item &&
+              typeof item.path === "string" &&
+              !item.path.startsWith("betmc_background/betmc_background_frame/") &&
+              item.path !== "betmc_background/betmc_background_static.png"
+          );
+          filteredContents.push({ path: "betmc_background/betmc_background_static.png" });
+          for (let i = 1; i <= frameCount; i++) {
+            filteredContents.push({
+              path: `betmc_background/betmc_background_frame/betmc_img_${i}_frame.png`
+            });
+          }
+          zipOut.file("contents.json", JSON.stringify({ content: filteredContents }, null, 2));
+        } catch (_) {}
+      }
+
+      return { headerUuid, moduleUuid };
+    }
+
+    exportBtn.addEventListener("click", async () => {
+      if (!state.mediaType || state.isExporting) return;
+      if (typeof JSZip === "undefined") {
+        statusBox.textContent = "Lỗi: Không tải được thư viện JSZip. Kiểm tra kết nối mạng rồi thử lại.";
+        return;
+      }
+
+      state.isExporting = true;
+      exportBtn.disabled = true;
+      stopPreviewLoop();
+      sourceVideo.pause();
+      progressWrap.style.display = "block";
+      progressFill.style.width = "5%";
+      statusBox.textContent = "Đang khởi tạo gói BetMC .mcpack với UUID mới...";
+
+      try {
+        const zipOut = new JSZip();
+        const outW = 1280;
+        const outH = 720;
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext("2d");
+
+        let orderedBuffers = [];
+
+        if (state.mediaType === "image") {
+          drawCroppedFrameToCanvas(ctx, outW, outH);
+          const buf = await canvasToPngBuffer(canvas);
+          orderedBuffers = [buf];
+          progressFill.style.width = "70%";
+        } else {
+          orderedBuffers = await captureOrderedVideoFrames(canvas, ctx, outW, outH);
+        }
+
+        for (let idx = 0; idx < orderedBuffers.length; idx++) {
+          const frameNum = idx + 1;
+          zipOut.file(`betmc_background/betmc_background_frame/betmc_img_${frameNum}_frame.png`, orderedBuffers[idx]);
+        }
+
+        if (orderedBuffers[0]) {
+          zipOut.file("betmc_background/betmc_background_static.png", orderedBuffers[0]);
+        }
+
+        const stepSec = getVideoFrameStepSec();
+        const packTitle = (packNameInput.value || "BetMC Animated Start UI").trim();
+        const ids = await buildPackFromTemplate(zipOut, orderedBuffers.length, stepSec, packTitle);
+
+        progressFill.style.width = "95%";
+        statusBox.textContent = "Đang nén file .mcpack...";
+
+        const mcpackBlob = await zipOut.generateAsync({
+          type: "blob",
+          mimeType: "application/octet-stream"
+        });
+        const safeFileName =
+          packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "betmc_start_ui";
+        const downloadUrl = URL.createObjectURL(mcpackBlob);
+
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = `${safeFileName}.mcpack`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
+
+        progressFill.style.width = "100%";
+        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${orderedBuffers.length} frame • ${state.fps} FPS) • Khung: ${state.templateSource} • UUID: ${ids.headerUuid.slice(0, 8)}...`;
+      } catch (err) {
+        statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
+      } finally {
+        state.isExporting = false;
+        exportBtn.disabled = false;
+        if (state.isPlaying) {
+          startPreviewLoop();
+        }
+      }
+    });
+
+    renderBetmcMenu();
+    updateEstimates();
+    renderDemoFrame(0);
+    startPreviewLoop();
+    loadTemplateZipAutomatically();
+  </script>
+</body>
+</html>
