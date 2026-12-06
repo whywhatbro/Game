@@ -92,7 +92,6 @@
       padding: 16px;
     }
 
-    /* Khung xem trước màn hình ngang (16:9) */
     .preview-stage-wrap {
       background: #090c10;
       border: 1px solid var(--border);
@@ -127,7 +126,6 @@
       max-height: none;
     }
 
-    /* Lớp UI vuadaden_start_screen.json */
     .mc-ui-overlay {
       position: absolute;
       inset: 0;
@@ -199,7 +197,6 @@
       border-color: rgba(134, 239, 172, 0.65);
     }
 
-    /* Hiệu ứng chuyển động UI khi bật xem trước chuyển động */
     .ui-motion-active .mc-watermark {
       animation: wmFloat 2.8s ease-in-out infinite;
     }
@@ -285,7 +282,6 @@
       align-items: center;
     }
 
-    /* Controls */
     .control-group {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -312,7 +308,7 @@
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
-      touch-action: pan-x;
+      touch-action: none;
     }
 
     .row-2 {
@@ -416,32 +412,30 @@
   <header class="app-header">
     <div>
       <h1>Minecraft Bedrock Start Screen Mod Builder</h1>
-      <p>Xem trước UI + chuyển động khung hình, căn zoom/kéo, chọn đoạn tối đa 30s, chỉnh FPS và xuất `.mcpack`</p>
+      <p>Xem trước chuỗi frame đúng thứ tự + chuyển động UI, căn zoom/kéo, chọn đoạn tối đa 30s, chỉnh FPS và xuất `.mcpack`</p>
     </div>
-    <span class="badge">MAX TRIM: 30 GIÂY</span>
+    <span class="badge">MAX TRIM: 30 GIÂY • BY vua_daden</span>
   </header>
 
   <main class="main-grid">
-    <!-- CỘT TRÁI: KHUNG XEM TRƯỚC -->
     <section class="panel">
       <div class="preview-stage-wrap">
         <div id="previewFrame" class="preview-frame" title="Kéo để căn vị trí nền">
-          <video id="sourceVideo" class="media-layer" muted playsinline loop style="display:none;"></video>
+          <video id="sourceVideo" class="media-layer" muted playsinline preload="auto" style="display:none;"></video>
           <img id="sourceImage" class="media-layer" alt="Preview" style="display:none;" />
 
-          <!-- UI Overlay theo vuadaden_start_screen.json -->
           <div id="mcUiOverlay" class="mc-ui-overlay ui-motion-active">
             <div class="mc-watermark">
               <span class="dot"></span>
-              <span id="uiWatermarkText">vuadaden • Vua Đá Đền</span>
+              <span id="uiWatermarkText">Rem UI v1.6 | By vua_daden</span>
             </div>
 
-            <div id="framePill" class="frame-pill">Frame #0</div>
+            <div id="framePill" class="frame-pill">Frame #0 / 0</div>
 
             <div id="uiBtnList" class="mc-btn-list"></div>
 
             <div class="mc-copyright">
-              <div id="uiCopyrightText">© Vua Đá Đền • Bedrock UI</div>
+              <div id="uiCopyrightText">© Mojang Studios • By vua_daden</div>
               <div id="uiVersionText">v1.21+ Animated Start Screen</div>
             </div>
           </div>
@@ -460,9 +454,7 @@
       </div>
     </section>
 
-    <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN -->
     <aside class="panel">
-      <!-- 1. Chọn tệp -->
       <div class="control-group">
         <div class="control-label">
           <label for="mediaInput">1. Chọn Video (≤ 30s) hoặc Ảnh nền</label>
@@ -471,7 +463,6 @@
         <div class="hint">Video dài hơn 30 giây sẽ tự động giới hạn vùng chọn tối đa 30 giây.</div>
       </div>
 
-      <!-- 2. Cắt đoạn tối đa 30 giây -->
       <div id="trimSection" class="control-group" style="display:none;">
         <div class="control-label">
           <span>2. Chọn đoạn video (Tối đa 30s)</span>
@@ -494,7 +485,6 @@
         <div class="hint">Tổng thời lượng video gốc: <strong id="totalVideoDurLabel">0.0s</strong></div>
       </div>
 
-      <!-- 3. Zoom & vị trí -->
       <div class="control-group">
         <div class="control-label">
           <label for="zoomRange">3. Phóng to / Thu nhỏ khung</label>
@@ -507,7 +497,6 @@
         </div>
       </div>
 
-      <!-- 4. Tốc độ chuyển frame -->
       <div class="control-group">
         <div class="control-label">
           <label for="fpsRange">4. Tốc độ chuyển frame (FPS)</label>
@@ -517,12 +506,11 @@
         <div class="hint">Khoảng cách frame: <strong id="frameMsLabel">83 ms</strong> • Ước tính: <strong id="estFramesLabel">1</strong></div>
       </div>
 
-      <!-- 5. Thông tin pack & nút xuất -->
       <div class="control-group">
         <div class="control-label">
           <label for="packNameInput">5. Tên gói Resource Pack</label>
         </div>
-        <input id="packNameInput" type="text" value="VuaDaDen Start Screen UI" autocomplete="off" />
+        <input id="packNameInput" type="text" value="vua_daden Animated UI" autocomplete="off" />
         <button id="exportBtn" class="btn btn-export" type="button" disabled>
           Tách Frame & Xuất File .MCPACK
         </button>
@@ -539,18 +527,20 @@
     const MAX_TRIM_SECONDS = 30;
 
     const TEMPLATE_DATA = {
+      author: "vua_daden",
       screen_name: "start_screen",
-      namespace: "vuadaden_start",
-      watermark_text: "vuadaden • Vua Đá Đền",
-      copyright_text: "© Vua Đá Đền • Bedrock UI",
+      namespace: "yashgameplay_start_screen",
+      bg_namespace: "yashgameplay_background",
+      watermark_text: "Rem UI v1.6 | By vua_daden",
+      copyright_text: "© Mojang Studios • By vua_daden",
       version_text: "v1.21+ Animated Start Screen",
       btns: [
-        { id: "play_button", text: "Play", primary: true },
-        { id: "settings_button", text: "Settings", primary: false },
-        { id: "dressing_room_button", text: "Dressing Room", primary: false },
-        { id: "marketplace_button", text: "Marketplace", primary: false },
-        { id: "achievements_button", text: "Achievements", primary: false },
-        { id: "profile_button", text: "Profile", primary: false }
+        { id: "play_button", text: "Play", action: "button.menu_play", primary: true },
+        { id: "settings_button", text: "Settings", action: "button.menu_settings", primary: false },
+        { id: "dressing_room_button", text: "Skins", action: "button.menu_skins", primary: false },
+        { id: "achievements_button", text: "Achievements", action: "button.menu_achievements", primary: false },
+        { id: "marketplace_button", text: "Marketplace", action: "button.menu_store", primary: false },
+        { id: "profile_button", text: "Profile", action: "button.menu_profile", primary: false }
       ]
     };
 
@@ -601,7 +591,9 @@
       panX: 0,
       panY: 0,
       fps: 12,
-      frameCounter: 0,
+      frameTimes: [],
+      currentFrameIdx: 0,
+      uiTickIdx: 0,
       isPlaying: true,
       uiMotionEnabled: true,
       isDragging: false,
@@ -609,10 +601,50 @@
       dragStartY: 0,
       dragOriginPanX: 0,
       dragOriginPanY: 0,
-      isExporting: false
+      isExporting: false,
+      isScrubbingSlider: false
     };
 
-    let previewAnimTimer = null;
+    let previewRafId = null;
+    let lastFrameAdvanceTime = 0;
+
+    function buildFrameTimeline() {
+      if (state.mediaType !== "video") {
+        state.frameTimes = [0];
+        state.currentFrameIdx = 0;
+        return;
+      }
+      const segStart = Math.max(0, state.trimStart);
+      const segEnd = Math.min(state.videoDuration, Math.min(state.trimEnd, segStart + MAX_TRIM_SECONDS));
+      const segDur = Math.max(0.1, segEnd - segStart);
+      const totalFrames = Math.max(1, Math.round(segDur * state.fps));
+      const step = segDur / totalFrames;
+
+      const times = [];
+      for (let i = 0; i < totalFrames; i++) {
+        times.push(Number(Math.min(segEnd, segStart + i * step).toFixed(4)));
+      }
+      state.frameTimes = times;
+      state.currentFrameIdx = 0;
+    }
+
+    function showFrameByIndex(idx) {
+      if (state.mediaType === "video") {
+        const total = state.frameTimes.length;
+        if (!total) return;
+        const safeIdx = ((idx % total) + total) % total;
+        state.currentFrameIdx = safeIdx;
+        const targetTime = state.frameTimes[safeIdx];
+        if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.015) {
+          sourceVideo.currentTime = targetTime;
+        }
+        framePill.textContent = `Frame #${safeIdx} / ${total - 1}`;
+      } else if (state.mediaType === "image") {
+        framePill.textContent = `Frame #0 (UI @ ${state.fps} FPS)`;
+      } else {
+        framePill.textContent = `Preview @ ${state.fps} FPS`;
+      }
+    }
 
     function renderStartScreenButtons() {
       uiBtnList.innerHTML = "";
@@ -630,7 +662,6 @@
     }
 
     function syncUiMotionSpeed() {
-      // Nhịp chuyển động UI đồng bộ tương đối với FPS
       const cycleSec = Math.max(1.0, Math.min(4.0, (24 / state.fps) * 1.4)).toFixed(2);
       mcUiOverlay.style.setProperty("--ui-cycle", `${cycleSec}s`);
     }
@@ -681,9 +712,8 @@
       }
     }
 
-    // Chỉ cập nhật nhãn khi đang kéo, tránh gán đè value làm mất focus
     function updateTrimLabelsOnly(startVal, endVal) {
-      const segDur = Math.max(0.1, endVal - startVal);
+      const segDur = Math.max(0.1, Math.min(MAX_TRIM_SECONDS, endVal - startVal));
       const count = Math.max(1, Math.round(segDur * state.fps));
       trimDurationLabel.textContent = `${segDur.toFixed(1)}s / ${MAX_TRIM_SECONDS}.0s`;
       if (state.mediaType === "video") {
@@ -720,48 +750,73 @@
       if (document.activeElement !== trimEndInput) {
         trimEndInput.value = state.trimEnd;
       }
-      if (document.activeElement !== trimScrubRange) {
+      if (document.activeElement !== trimScrubRange && !state.isScrubbingSlider) {
         trimScrubRange.value = state.trimStart;
       }
 
+      buildFrameTimeline();
       updateEstimates();
 
       if (seekNow && sourceVideo.readyState >= 1) {
-        sourceVideo.currentTime = state.trimStart;
+        showFrameByIndex(0);
       }
     }
 
-    // Vòng lặp xem trước chuyển động nền + chỉ số frame theo FPS
-    function restartPreviewLoop() {
-      if (previewAnimTimer) {
-        clearInterval(previewAnimTimer);
-        previewAnimTimer = null;
-      }
-
+    function startPreviewLoop() {
+      stopPreviewLoop();
       if (!state.isPlaying || state.isExporting) return;
 
-      const intervalMs = Math.max(30, Math.round(1000 / state.fps));
-      previewAnimTimer = setInterval(() => {
-        if (state.mediaType === "video") {
-          if (sourceVideo.seeking) return;
-          const step = 1 / state.fps;
-          let nextTime = sourceVideo.currentTime + step;
-          if (nextTime >= state.trimEnd || nextTime >= state.videoDuration) {
-            nextTime = state.trimStart;
-            state.frameCounter = 0;
+      lastFrameAdvanceTime = performance.now();
+
+      function tick(now) {
+        if (!state.isPlaying || state.isExporting) return;
+        const frameDurationMs = 1000 / state.fps;
+        const elapsed = now - lastFrameAdvanceTime;
+
+        if (elapsed >= frameDurationMs) {
+          lastFrameAdvanceTime = now - (elapsed % frameDurationMs);
+          if (state.mediaType === "video" && state.frameTimes.length > 0) {
+            showFrameByIndex(state.currentFrameIdx + 1);
           } else {
-            state.frameCounter += 1;
+            state.uiTickIdx = (state.uiTickIdx + 1) % 120;
+            showFrameByIndex(0);
           }
-          sourceVideo.currentTime = nextTime;
-          framePill.textContent = `Frame #${state.frameCounter}`;
-        } else {
-          state.frameCounter = (state.frameCounter + 1) % 60;
-          framePill.textContent = state.mediaType === "image"
-            ? `UI Tick @ ${state.fps} FPS`
-            : `Preview @ ${state.fps} FPS`;
         }
-      }, intervalMs);
+        previewRafId = requestAnimationFrame(tick);
+      }
+
+      previewRafId = requestAnimationFrame(tick);
     }
+
+    function stopPreviewLoop() {
+      if (previewRafId !== null) {
+        cancelAnimationFrame(previewRafId);
+        previewRafId = null;
+      }
+    }
+
+    function preventRangeJumpToNameInput(rangeEl) {
+      rangeEl.addEventListener("pointerdown", () => {
+        state.isScrubbingSlider = true;
+      });
+      const releaseScrub = () => {
+        state.isScrubbingSlider = false;
+        const scrollX = window.scrollX;
+        const scrollY = window.scrollY;
+        if (document.activeElement === rangeEl) {
+          rangeEl.blur();
+        }
+        if (document.activeElement === packNameInput) {
+          packNameInput.blur();
+        }
+        requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+      };
+      rangeEl.addEventListener("pointerup", releaseScrub);
+      rangeEl.addEventListener("pointercancel", releaseScrub);
+      rangeEl.addEventListener("touchend", releaseScrub, { passive: true });
+    }
+
+    [trimScrubRange, zoomRange, fpsRange].forEach(preventRangeJumpToNameInput);
 
     mediaInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
@@ -771,7 +826,6 @@
       state.panX = 0;
       state.panY = 0;
       state.zoomPercent = 100;
-      state.frameCounter = 0;
       zoomRange.value = 100;
 
       if (file.type.startsWith("video/")) {
@@ -798,12 +852,12 @@
           trimSection.style.display = "block";
           computeAutoCoverScale();
           applyTransformToLayer();
+          buildFrameTimeline();
           updateEstimates();
+          showFrameByIndex(0);
           exportBtn.disabled = false;
-          statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Có thể chọn tối đa ${MAX_TRIM_SECONDS}s.`;
-
-          sourceVideo.currentTime = state.trimStart;
-          restartPreviewLoop();
+          statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Chọn tối đa ${MAX_TRIM_SECONDS}s.`;
+          startPreviewLoop();
         };
       } else if (file.type.startsWith("image/")) {
         state.mediaType = "image";
@@ -816,16 +870,17 @@
           state.mediaHeight = sourceImage.naturalHeight || 720;
           computeAutoCoverScale();
           applyTransformToLayer();
+          buildFrameTimeline();
           updateEstimates();
+          showFrameByIndex(0);
           exportBtn.disabled = false;
-          statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Có thể xem trước chuyển động UI và xuất .mcpack.`;
-          restartPreviewLoop();
+          statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Xem trước chuyển động UI và xuất .mcpack.`;
+          startPreviewLoop();
         };
         sourceImage.src = url;
       }
     });
 
-    // Kéo thả trên khung xem trước
     previewFrame.addEventListener("pointerdown", (e) => {
       if (!state.mediaType) return;
       state.isDragging = true;
@@ -854,7 +909,6 @@
     previewFrame.addEventListener("pointerup", stopDrag);
     previewFrame.addEventListener("pointercancel", stopDrag);
 
-    // Zoom
     zoomRange.addEventListener("input", () => {
       state.zoomPercent = parseInt(zoomRange.value, 10);
       applyTransformToLayer();
@@ -879,10 +933,13 @@
     togglePlayBtn.addEventListener("click", () => {
       state.isPlaying = !state.isPlaying;
       togglePlayBtn.textContent = state.isPlaying ? "Tạm dừng nền" : "Tiếp tục nền";
-      restartPreviewLoop();
+      if (state.isPlaying) {
+        startPreviewLoop();
+      } else {
+        stopPreviewLoop();
+      }
     });
 
-    // Trim inputs: cập nhật mượt khi đang nhập/kéo, chuẩn hóa khi xong (change/pointerup)
     trimStartInput.addEventListener("input", () => {
       const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
       const e = Math.min(state.videoDuration, Math.max(s + 0.1, parseFloat(trimEndInput.value) || state.trimEnd));
@@ -903,25 +960,22 @@
       const endVal = Math.min(state.videoDuration, startVal + currentSpan);
       state.trimStart = Number(startVal.toFixed(2));
       state.trimEnd = Number(endVal.toFixed(2));
+      trimStartInput.value = state.trimStart;
+      trimEndInput.value = state.trimEnd;
       updateTrimLabelsOnly(state.trimStart, state.trimEnd);
-      if (sourceVideo.readyState >= 1 && !sourceVideo.seeking) {
-        sourceVideo.currentTime = state.trimStart;
-      }
+      buildFrameTimeline();
+      showFrameByIndex(0);
     });
 
-    trimScrubRange.addEventListener("change", () => {
-      if (document.activeElement === trimScrubRange) {
-        trimScrubRange.blur();
-      }
-      commitTrimValues("start", true);
-    });
-
-    // FPS slider: không gọi blur() hay đụng vào packNameInput
     fpsRange.addEventListener("input", () => {
       state.fps = parseInt(fpsRange.value, 10);
       syncUiMotionSpeed();
+      buildFrameTimeline();
       updateEstimates();
-      restartPreviewLoop();
+      showFrameByIndex(0);
+      if (state.isPlaying) {
+        startPreviewLoop();
+      }
     });
 
     window.addEventListener("resize", () => {
@@ -951,16 +1005,22 @@
 
     function seekVideoTo(timeSec) {
       return new Promise((resolve) => {
-        if (Math.abs(sourceVideo.currentTime - timeSec) < 0.01) {
+        const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.01));
+        if (Math.abs(sourceVideo.currentTime - clamped) < 0.005 && sourceVideo.readyState >= 2) {
           resolve();
           return;
         }
-        const onSeeked = () => {
-          sourceVideo.removeEventListener("seeked", onSeeked);
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          sourceVideo.removeEventListener("seeked", finish);
           resolve();
         };
-        sourceVideo.addEventListener("seeked", onSeeked);
-        sourceVideo.currentTime = Math.min(timeSec, Math.max(0, state.videoDuration - 0.01));
+        const timer = setTimeout(finish, 1200);
+        sourceVideo.addEventListener("seeked", finish, { once: true });
+        sourceVideo.currentTime = clamped;
       });
     }
 
@@ -972,6 +1032,253 @@
       });
     }
 
+    function buildBedrockUiFiles(frameKeys, fps, packTitle) {
+      const frameDuration = Number((1 / Math.max(1, fps)).toFixed(4));
+
+      const uiDefs = {
+        ui_defs: [
+          "ui/yashgameplay/yashgameplay_start_screen.json",
+          "ui/yashgameplay/yashgameplay_background.json",
+          "ui/yashgameplay/Frames/frames_animation.json",
+          "ui/yashgameplay/Frames/frames_textures.json"
+        ]
+      };
+
+      const startScreen = {
+        namespace: "start",
+        "start_screen@common.base_screen": {
+          "$screen_content": "yashgameplay_start_screen.start_screen_ui",
+          "$screen_bg_content": "yashgameplay_background.start_screen_background"
+        }
+      };
+
+      const bgJson = {
+        namespace: "yashgameplay_background",
+        start_screen_background: {
+          type: "panel",
+          size: ["100%", "100%"],
+          anchor_from: "center",
+          anchor_to: "center",
+          controls: [{ "@yashgameplay_background.main_background_panel": {} }]
+        },
+        image_base: {
+          type: "image",
+          fill: true,
+          keep_ratio: true,
+          alpha: 1,
+          texture: "('yashgameplay/frames/' + $frame_texture)"
+        },
+        animation_base: {
+          anim_type: "offset",
+          easing: "linear",
+          duration: frameDuration,
+          from: "$frame_offset",
+          to: "$frame_offset"
+        },
+        main_background_panel: {
+          type: "panel",
+          size: ["100%", "100%"],
+          controls: [{ "@frames_textures.all_frames": {} }]
+        }
+      };
+
+      const animObj = { namespace: "frames_animation" };
+      const stackControls = [];
+
+      frameKeys.forEach((key, idx) => {
+        const frameNum = idx + 1;
+        const nextFrameNum = idx + 1 < frameKeys.length ? idx + 2 : 1;
+        animObj[`frame_${frameNum}@yashgameplay_background.animation_base`] = {
+          $frame_offset: [0, `${-(idx * 100)}%`],
+          next: `@frames_animation.frame_${nextFrameNum}`
+        };
+        stackControls.push({
+          [`${frameNum}@yashgameplay_background.image_base`]: {
+            $frame_texture: key
+          }
+        });
+      });
+
+      const texturesJson = {
+        namespace: "frames_textures",
+        all_frames: {
+          type: "stack_panel",
+          size: ["100%", "100%"],
+          anchor_from: "center",
+          anchor_to: "center",
+          offset: "@frames_animation.frame_1",
+          controls: stackControls
+        }
+      };
+
+      const btnControls = [
+        {
+          title: {
+            type: "label",
+            text: packTitle,
+            color: [1.0, 1.0, 1.0, 1.0],
+            shadow: true,
+            font_size: "large",
+            font_scale_factor: 1.35,
+            anchor_from: "left_middle",
+            anchor_to: "left_middle"
+          }
+        },
+        { p0: { type: "panel", size: [0, 12] } }
+      ];
+
+      TEMPLATE_DATA.btns.forEach((b, i) => {
+        btnControls.push({
+          [`btn_${i}`]: {
+            type: "button",
+            size: ["100%c", "100%c"],
+            anchor_from: "left_middle",
+            anchor_to: "left_middle",
+            controls: [
+              {
+                lbl: {
+                  type: "label",
+                  text: b.text,
+                  color: b.primary ? [0.45, 1.0, 0.65, 1.0] : [0.92, 0.96, 1.0, 1.0],
+                  shadow: true
+                }
+              }
+            ],
+            button_mappings: [
+              {
+                from_button_id: "button.menu_select",
+                to_button_id: b.action,
+                mapping_type: "pressed"
+              },
+              {
+                from_button_id: "button.menu_ok",
+                to_button_id: b.action,
+                mapping_type: "pressed"
+              }
+            ]
+          }
+        });
+        btnControls.push({ p_gap: { type: "panel", size: [0, 8] } });
+      });
+
+      const startScreenUi = {
+        namespace: "yashgameplay_start_screen",
+        start_screen_ui: {
+          type: "panel",
+          size: ["100%", "100%"],
+          anchor_from: "center",
+          anchor_to: "center",
+          controls: [
+            {
+              watermark: {
+                type: "stack_panel",
+                size: ["100%c", "100%c"],
+                offset: [6, 6],
+                anchor_from: "top_left",
+                anchor_to: "top_left",
+                controls: [
+                  {
+                    bg: {
+                      type: "image",
+                      texture: "textures/ui/Black",
+                      size: ["100%c + 6px", "100%c + 3px"],
+                      alpha: 0.25,
+                      layer: 1,
+                      controls: [
+                        {
+                          text: {
+                            type: "label",
+                            text: TEMPLATE_DATA.watermark_text,
+                            shadow: true,
+                            layer: 2
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              btns: {
+                type: "stack_panel",
+                orientation: "vertical",
+                anchor_from: "left_middle",
+                anchor_to: "left_middle",
+                offset: [20, 0],
+                size: [180, "default"],
+                controls: btnControls
+              }
+            },
+            {
+              copyright: {
+                type: "stack_panel",
+                size: ["100%c", "100%c"],
+                anchor_from: "bottom_right",
+                anchor_to: "bottom_right",
+                controls: [
+                  {
+                    bg: {
+                      type: "image",
+                      texture: "textures/ui/Black",
+                      size: ["100%c + 4px", "100%c + 2px"],
+                      alpha: 0.2,
+                      layer: 1,
+                      controls: [
+                        {
+                          text: {
+                            type: "label",
+                            text: TEMPLATE_DATA.copyright_text,
+                            layer: 2
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      };
+
+      const staticBgJson = {
+        namespace: "yashgameplay_background",
+        start_screen_background: {
+          type: "panel",
+          size: ["100%", "100%"],
+          anchor_from: "center",
+          anchor_to: "center",
+          controls: [{ "@yashgameplay_background.main_background_panel": {} }]
+        },
+        main_background_panel: {
+          type: "panel",
+          size: ["100%", "100%"],
+          controls: [
+            {
+              static_bg_image: {
+                type: "image",
+                fill: true,
+                keep_ratio: true,
+                alpha: 1,
+                texture: "textures/ui/rem_static_background"
+              }
+            }
+          ]
+        }
+      };
+
+      return {
+        uiDefs,
+        startScreen,
+        bgJson,
+        animObj,
+        texturesJson,
+        startScreenUi,
+        staticBgJson
+      };
+    }
+
     exportBtn.addEventListener("click", async () => {
       if (!state.mediaType || state.isExporting) return;
       if (typeof JSZip === "undefined") {
@@ -981,6 +1288,7 @@
 
       state.isExporting = true;
       exportBtn.disabled = true;
+      stopPreviewLoop();
       progressWrap.style.display = "block";
       progressFill.style.width = "5%";
       statusBox.textContent = "Đang khởi tạo gói .mcpack...";
@@ -994,32 +1302,34 @@
         canvas.height = outH;
         const ctx = canvas.getContext("2d");
 
-        const framePaths = [];
+        const frameKeys = [];
+        let firstFrameBuf = null;
 
         if (state.mediaType === "image") {
           drawCroppedFrameToCanvas(ctx, outW, outH);
           const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
           const buf = await blob.arrayBuffer();
-          zip.file("textures/ui/vuadaden_bg_0.png", buf);
-          framePaths.push("textures/ui/vuadaden_bg_0");
+          firstFrameBuf = buf;
+          zip.file("yashgameplay/frames/01.png", buf);
+          frameKeys.push("01");
           progressFill.style.width = "70%";
         } else {
-          const segStart = state.trimStart;
-          const segEnd = Math.min(state.trimEnd, segStart + MAX_TRIM_SECONDS);
-          const segDur = Math.max(0.1, segEnd - segStart);
-          const totalFrames = Math.max(1, Math.round(segDur * state.fps));
-          const step = segDur / totalFrames;
+          buildFrameTimeline();
+          const totalFrames = state.frameTimes.length;
+          const padLen = Math.max(2, String(totalFrames).length);
 
           for (let i = 0; i < totalFrames; i++) {
-            const t = Math.min(segEnd, segStart + i * step);
+            const t = state.frameTimes[i];
             await seekVideoTo(t);
             drawCroppedFrameToCanvas(ctx, outW, outH);
 
             const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
             const buf = await blob.arrayBuffer();
-            const fileName = `vuadaden_bg_${i}.png`;
-            zip.file(`textures/ui/${fileName}`, buf);
-            framePaths.push(`textures/ui/vuadaden_bg_${i}`);
+            if (i === 0) firstFrameBuf = buf;
+
+            const key = String(i + 1).padStart(padLen, "0");
+            zip.file(`yashgameplay/frames/${key}.png`, buf);
+            frameKeys.push(key);
 
             const pct = Math.round(((i + 1) / totalFrames) * 80);
             progressFill.style.width = `${pct}%`;
@@ -1027,47 +1337,55 @@
           }
         }
 
-        const packTitle = (packNameInput.value || "VuaDaDen Start Screen UI").trim();
+        if (firstFrameBuf) {
+          zip.file("textures/ui/rem_static_background.png", firstFrameBuf);
+        }
+
+        const packTitle = (packNameInput.value || "vua_daden Animated UI").trim();
         const manifest = {
           format_version: 2,
           header: {
-            name: packTitle,
-            description: `${TEMPLATE_DATA.watermark_text} • ${state.fps} FPS`,
+            name: `§b§l${packTitle} §r§7| §fv1.6`,
+            description: `${packTitle} (${state.fps} FPS) | By ${TEMPLATE_DATA.author}`,
             uuid: uuidV4(),
-            version: [1, 0, 0],
-            min_engine_version: [1, 20, 0]
+            version: [1, 6, 0],
+            min_engine_version: [1, 21, 0]
           },
           modules: [
             {
               type: "resources",
               uuid: uuidV4(),
-              version: [1, 0, 0]
+              version: [1, 6, 0],
+              description: `UI Resources by ${TEMPLATE_DATA.author}`
             }
-          ]
+          ],
+          subpacks: [
+            {
+              folder_name: "static",
+              name: "Static Mode (Zero Lag)",
+              memory_tier: 0
+            },
+            {
+              folder_name: "1080",
+              name: `Animated Mode (${state.fps} FPS)`,
+              memory_tier: 1
+            }
+          ],
+          metadata: {
+            authors: [TEMPLATE_DATA.author]
+          }
         };
 
-        const globalVars = {
-          "$vuadaden_watermark": TEMPLATE_DATA.watermark_text,
-          "$vuadaden_copyright": TEMPLATE_DATA.copyright_text,
-          "$vuadaden_version": TEMPLATE_DATA.version_text,
-          "$vuadaden_fps": state.fps
-        };
-
-        const startScreenConfig = {
-          namespace: TEMPLATE_DATA.namespace,
-          base_screen: TEMPLATE_DATA.screen_name,
-          fps: state.fps,
-          frame_interval_ms: Math.round(1000 / state.fps),
-          frames: framePaths,
-          watermark: TEMPLATE_DATA.watermark_text,
-          buttons: TEMPLATE_DATA.btns,
-          copyright: TEMPLATE_DATA.copyright_text,
-          version: TEMPLATE_DATA.version_text
-        };
+        const uiFiles = buildBedrockUiFiles(frameKeys, state.fps, packTitle);
 
         zip.file("manifest.json", JSON.stringify(manifest, null, 2));
-        zip.file("ui/_global_variables.json", JSON.stringify(globalVars, null, 2));
-        zip.file("ui/vuadaden_start_screen_config.json", JSON.stringify(startScreenConfig, null, 2));
+        zip.file("ui/_ui_defs.json", JSON.stringify(uiFiles.uiDefs, null, 2));
+        zip.file("ui/start_screen.json", JSON.stringify(uiFiles.startScreen, null, 2));
+        zip.file("ui/yashgameplay/yashgameplay_start_screen.json", JSON.stringify(uiFiles.startScreenUi, null, 2));
+        zip.file("ui/yashgameplay/yashgameplay_background.json", JSON.stringify(uiFiles.bgJson, null, 2));
+        zip.file("ui/yashgameplay/Frames/frames_animation.json", JSON.stringify(uiFiles.animObj, null, 2));
+        zip.file("ui/yashgameplay/Frames/frames_textures.json", JSON.stringify(uiFiles.texturesJson, null, 2));
+        zip.file("subpacks/static/ui/yashgameplay/yashgameplay_background.json", JSON.stringify(uiFiles.staticBgJson, null, 2));
 
         progressFill.style.width = "95%";
         statusBox.textContent = "Đang nén file .mcpack...";
@@ -1085,19 +1403,21 @@
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
 
         progressFill.style.width = "100%";
-        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${framePaths.length} frame @ ${state.fps} FPS).`;
+        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameKeys.length} frame @ ${state.fps} FPS • By ${TEMPLATE_DATA.author}).`;
       } catch (err) {
         statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
       } finally {
         state.isExporting = false;
         exportBtn.disabled = false;
-        restartPreviewLoop();
+        if (state.isPlaying) {
+          startPreviewLoop();
+        }
       }
     });
 
     renderStartScreenButtons();
     updateEstimates();
-    restartPreviewLoop();
+    startPreviewLoop();
   </script>
 </body>
 </html>
