@@ -593,7 +593,6 @@
       fps: 12,
       frameTimes: [],
       currentFrameIdx: 0,
-      uiTickIdx: 0,
       isPlaying: true,
       uiMotionEnabled: true,
       isDragging: false,
@@ -608,6 +607,12 @@
     let previewRafId = null;
     let lastFrameAdvanceTime = 0;
 
+    // Chia mốc frame theo đúng bước thời gian 1 / fps để tránh lệch pha khi video 5s
+    function computeFrameCount(segStart, segEnd, fps) {
+      const safeDur = Math.max(0.1, Math.min(MAX_TRIM_SECONDS, segEnd - segStart));
+      return Math.max(1, Math.round(safeDur * fps));
+    }
+
     function buildFrameTimeline() {
       if (state.mediaType !== "video") {
         state.frameTimes = [0];
@@ -616,16 +621,18 @@
       }
       const segStart = Math.max(0, state.trimStart);
       const segEnd = Math.min(state.videoDuration, Math.min(state.trimEnd, segStart + MAX_TRIM_SECONDS));
-      const segDur = Math.max(0.1, segEnd - segStart);
-      const totalFrames = Math.max(1, Math.round(segDur * state.fps));
-      const step = segDur / totalFrames;
+      const totalFrames = computeFrameCount(segStart, segEnd, state.fps);
+      const stepSec = 1 / state.fps;
+      const maxValidTime = Math.max(0, state.videoDuration - 0.002);
 
       const times = [];
       for (let i = 0; i < totalFrames; i++) {
-        times.push(Number(Math.min(segEnd, segStart + i * step).toFixed(4)));
+        const rawTime = segStart + i * stepSec;
+        const clampedTime = Math.min(segEnd, maxValidTime, rawTime);
+        times.push(Number(clampedTime.toFixed(5)));
       }
       state.frameTimes = times;
-      state.currentFrameIdx = 0;
+      state.currentFrameIdx = Math.min(state.currentFrameIdx, Math.max(0, totalFrames - 1));
     }
 
     function showFrameByIndex(idx) {
@@ -635,12 +642,12 @@
         const safeIdx = ((idx % total) + total) % total;
         state.currentFrameIdx = safeIdx;
         const targetTime = state.frameTimes[safeIdx];
-        if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.015) {
+        if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.008) {
           sourceVideo.currentTime = targetTime;
         }
-        framePill.textContent = `Frame #${safeIdx} / ${total - 1}`;
+        framePill.textContent = `Frame #${safeIdx + 1} / ${total} (${targetTime.toFixed(2)}s)`;
       } else if (state.mediaType === "image") {
-        framePill.textContent = `Frame #0 (UI @ ${state.fps} FPS)`;
+        framePill.textContent = `Frame #1 / 1 (UI @ ${state.fps} FPS)`;
       } else {
         framePill.textContent = `Preview @ ${state.fps} FPS`;
       }
@@ -703,8 +710,8 @@
       if (state.mediaType === "image") {
         estFramesLabel.textContent = "1 frame (Ảnh tĩnh)";
       } else if (state.mediaType === "video") {
-        const segDur = Math.max(0.1, state.trimEnd - state.trimStart);
-        const count = Math.max(1, Math.round(segDur * state.fps));
+        const segDur = Math.max(0.1, Math.min(MAX_TRIM_SECONDS, state.trimEnd - state.trimStart));
+        const count = computeFrameCount(state.trimStart, state.trimEnd, state.fps);
         estFramesLabel.textContent = `${count} frames (${segDur.toFixed(1)}s)`;
         trimDurationLabel.textContent = `${segDur.toFixed(1)}s / ${MAX_TRIM_SECONDS}.0s`;
       } else {
@@ -714,7 +721,7 @@
 
     function updateTrimLabelsOnly(startVal, endVal) {
       const segDur = Math.max(0.1, Math.min(MAX_TRIM_SECONDS, endVal - startVal));
-      const count = Math.max(1, Math.round(segDur * state.fps));
+      const count = computeFrameCount(startVal, startVal + segDur, state.fps);
       trimDurationLabel.textContent = `${segDur.toFixed(1)}s / ${MAX_TRIM_SECONDS}.0s`;
       if (state.mediaType === "video") {
         estFramesLabel.textContent = `${count} frames (${segDur.toFixed(1)}s)`;
@@ -774,11 +781,10 @@
         const elapsed = now - lastFrameAdvanceTime;
 
         if (elapsed >= frameDurationMs) {
-          lastFrameAdvanceTime = now - (elapsed % frameDurationMs);
+          lastFrameAdvanceTime = now - Math.min(elapsed, frameDurationMs);
           if (state.mediaType === "video" && state.frameTimes.length > 0) {
             showFrameByIndex(state.currentFrameIdx + 1);
           } else {
-            state.uiTickIdx = (state.uiTickIdx + 1) % 120;
             showFrameByIndex(0);
           }
         }
@@ -839,7 +845,7 @@
           state.mediaHeight = sourceVideo.videoHeight || 720;
           state.videoDuration = sourceVideo.duration || 5;
           state.trimStart = 0;
-          state.trimEnd = Math.min(state.videoDuration, Math.min(10, MAX_TRIM_SECONDS));
+          state.trimEnd = Math.min(state.videoDuration, MAX_TRIM_SECONDS);
 
           totalVideoDurLabel.textContent = `${state.videoDuration.toFixed(1)}s`;
           trimStartInput.max = state.videoDuration.toFixed(2);
@@ -972,7 +978,7 @@
       syncUiMotionSpeed();
       buildFrameTimeline();
       updateEstimates();
-      showFrameByIndex(0);
+      showFrameByIndex(state.currentFrameIdx);
       if (state.isPlaying) {
         startPreviewLoop();
       }
@@ -1003,25 +1009,35 @@
       ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
     }
 
-    function seekVideoTo(timeSec) {
+    function waitNextPaintFrame() {
       return new Promise((resolve) => {
-        const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.01));
-        if (Math.abs(sourceVideo.currentTime - clamped) < 0.005 && sourceVideo.readyState >= 2) {
-          resolve();
-          return;
+        if (typeof sourceVideo.requestVideoFrameCallback === "function") {
+          sourceVideo.requestVideoFrameCallback(() => resolve());
+        } else {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
         }
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          sourceVideo.removeEventListener("seeked", finish);
-          resolve();
-        };
-        const timer = setTimeout(finish, 1200);
-        sourceVideo.addEventListener("seeked", finish, { once: true });
-        sourceVideo.currentTime = clamped;
       });
+    }
+
+    // Tua tuần tự đúng thứ tự thời gian và chờ frame giải mã xong trước khi chụp
+    async function seekVideoExact(timeSec) {
+      const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
+      if (Math.abs(sourceVideo.currentTime - clamped) > 0.002) {
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            sourceVideo.removeEventListener("seeked", finish);
+            resolve();
+          };
+          const timer = setTimeout(finish, 1500);
+          sourceVideo.addEventListener("seeked", finish, { once: true });
+          sourceVideo.currentTime = clamped;
+        });
+      }
+      await waitNextPaintFrame();
     }
 
     function uuidV4() {
@@ -1289,6 +1305,7 @@
       state.isExporting = true;
       exportBtn.disabled = true;
       stopPreviewLoop();
+      sourceVideo.pause();
       progressWrap.style.display = "block";
       progressFill.style.width = "5%";
       statusBox.textContent = "Đang khởi tạo gói .mcpack...";
@@ -1320,7 +1337,7 @@
 
           for (let i = 0; i < totalFrames; i++) {
             const t = state.frameTimes[i];
-            await seekVideoTo(t);
+            await seekVideoExact(t);
             drawCroppedFrameToCanvas(ctx, outW, outH);
 
             const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
@@ -1333,7 +1350,7 @@
 
             const pct = Math.round(((i + 1) / totalFrames) * 80);
             progressFill.style.width = `${pct}%`;
-            statusBox.textContent = `Đang tách frame ${i + 1}/${totalFrames}...`;
+            statusBox.textContent = `Đang tách frame ${i + 1}/${totalFrames} (${t.toFixed(2)}s)...`;
           }
         }
 
