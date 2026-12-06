@@ -412,7 +412,7 @@
   <header class="app-header">
     <div>
       <h1>Minecraft Bedrock Start Screen Mod Builder</h1>
-      <p>Xem trước chuỗi frame đúng thứ tự + chuyển động UI, căn zoom/kéo, chọn đoạn tối đa 30s, chỉnh FPS và xuất `.mcpack`</p>
+      <p>Xem trước chuỗi frame đúng thứ tự + chuyển động UI, căn zoom/kéo, chọn đoạn tối đa 30s, chỉnh FPS & tốc độ frame và xuất `.mcpack`</p>
     </div>
     <span class="badge">MAX TRIM: 30 GIÂY</span>
   </header>
@@ -501,16 +501,25 @@
 
       <div class="control-group">
         <div class="control-label">
-          <label for="fpsRange">4. Tốc độ chuyển frame (FPS)</label>
+          <label for="fpsRange">4. FPS tách frame (khung hình / giây)</label>
           <span id="fpsValLabel" class="val">12 FPS</span>
         </div>
         <input id="fpsRange" type="range" min="2" max="24" step="1" value="12" />
-        <div class="hint">Khoảng cách frame: <strong id="frameMsLabel">83 ms</strong> • Ước tính: <strong id="estFramesLabel">1</strong></div>
+        <div class="hint">Số frame ước tính: <strong id="estFramesLabel">1</strong></div>
       </div>
 
       <div class="control-group">
         <div class="control-label">
-          <label for="packNameInput">5. Tên gói Resource Pack</label>
+          <label for="frameSpeedRange">5. Tốc độ chuyển frame (giây / frame)</label>
+          <span id="frameSpeedValLabel" class="val">0.12s / frame</span>
+        </div>
+        <input id="frameSpeedRange" type="range" min="0.04" max="0.80" step="0.01" value="0.12" />
+        <div class="hint">Kéo sang phải để <strong>chạy chậm hơn</strong> (giữ mỗi frame lâu hơn), kéo sang trái để <strong>chạy nhanh hơn</strong>. Tương đương: <strong id="effPlayFpsLabel">8.3 FPS</strong></div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <label for="packNameInput">6. Tên gói Resource Pack</label>
         </div>
         <input id="packNameInput" type="text" value="Animated Start Screen UI" autocomplete="off" />
         <button id="exportBtn" class="btn btn-export" type="button" disabled>
@@ -573,8 +582,11 @@
 
     const fpsRange = document.getElementById("fpsRange");
     const fpsValLabel = document.getElementById("fpsValLabel");
-    const frameMsLabel = document.getElementById("frameMsLabel");
     const estFramesLabel = document.getElementById("estFramesLabel");
+
+    const frameSpeedRange = document.getElementById("frameSpeedRange");
+    const frameSpeedValLabel = document.getElementById("frameSpeedValLabel");
+    const effPlayFpsLabel = document.getElementById("effPlayFpsLabel");
 
     const packNameInput = document.getElementById("packNameInput");
     const exportBtn = document.getElementById("exportBtn");
@@ -594,6 +606,7 @@
       panX: 0,
       panY: 0,
       fps: 12,
+      frameStepSec: 0.12,
       frameTimes: [],
       currentFrameIdx: 0,
       isPlaying: true,
@@ -653,11 +666,11 @@
             sourceVideo.currentTime = targetTime;
           } catch (_) {}
         }
-        framePill.textContent = `Frame #${safeIdx + 1} / ${total} (${targetTime.toFixed(2)}s)`;
+        framePill.textContent = `Frame #${safeIdx + 1} / ${total} (${state.frameStepSec.toFixed(2)}s/f)`;
       } else if (state.mediaType === "image") {
-        framePill.textContent = `Frame #1 / 1 (UI @ ${state.fps} FPS)`;
+        framePill.textContent = `Frame #1 / 1 (${state.frameStepSec.toFixed(2)}s/f)`;
       } else {
-        framePill.textContent = `Preview @ ${state.fps} FPS`;
+        framePill.textContent = `Preview (${state.frameStepSec.toFixed(2)}s/f)`;
       }
     }
 
@@ -686,7 +699,7 @@
     }
 
     function syncUiMotionSpeed() {
-      const cycleSec = Math.max(1.0, Math.min(4.0, (24 / state.fps) * 1.4)).toFixed(2);
+      const cycleSec = Math.max(1.2, Math.min(5.0, state.frameStepSec * 20)).toFixed(2);
       mcUiOverlay.style.setProperty("--ui-cycle", `${cycleSec}s`);
     }
 
@@ -720,9 +733,10 @@
     }
 
     function updateEstimates() {
-      const intervalMs = Math.round(1000 / state.fps);
-      frameMsLabel.textContent = `${intervalMs} ms`;
       fpsValLabel.textContent = `${state.fps} FPS`;
+      frameSpeedValLabel.textContent = `${state.frameStepSec.toFixed(2)}s / frame`;
+      const effFps = (1 / Math.max(0.01, state.frameStepSec)).toFixed(1);
+      effPlayFpsLabel.textContent = `${effFps} FPS`;
 
       if (state.mediaType === "image") {
         estFramesLabel.textContent = "1 frame (Ảnh tĩnh)";
@@ -794,7 +808,7 @@
 
       function tick(now) {
         if (!state.isPlaying || state.isExporting) return;
-        const frameDurationMs = 1000 / state.fps;
+        const frameDurationMs = state.frameStepSec * 1000;
         const elapsed = now - lastFrameAdvanceTime;
 
         if (elapsed >= frameDurationMs) {
@@ -839,9 +853,8 @@
       rangeEl.addEventListener("touchend", releaseScrub, { passive: true });
     }
 
-    [trimScrubRange, zoomRange, fpsRange].forEach(preventRangeJumpToNameInput);
+    [trimScrubRange, zoomRange, fpsRange, frameSpeedRange].forEach(preventRangeJumpToNameInput);
 
-    // Đảm bảo video hiển thị frame lên màn hình ngay khi tải xong dữ liệu khung hình đầu tiên
     function activateVideoWhenReady() {
       state.mediaWidth = sourceVideo.videoWidth || 1280;
       state.mediaHeight = sourceVideo.videoHeight || 720;
@@ -1036,8 +1049,14 @@
 
     fpsRange.addEventListener("input", () => {
       state.fps = parseInt(fpsRange.value, 10);
-      syncUiMotionSpeed();
       buildFrameTimeline();
+      updateEstimates();
+      showFrameByIndex(state.currentFrameIdx);
+    });
+
+    frameSpeedRange.addEventListener("input", () => {
+      state.frameStepSec = parseFloat(frameSpeedRange.value) || 0.12;
+      syncUiMotionSpeed();
       updateEstimates();
       showFrameByIndex(state.currentFrameIdx);
       if (state.isPlaying) {
@@ -1194,8 +1213,8 @@
       });
     }
 
-    function buildBedrockUiFiles(frameKeys, fps, packTitle) {
-      const frameDuration = Number((1 / Math.max(1, fps)).toFixed(4));
+    function buildBedrockUiFiles(frameKeys, frameStepSec, packTitle) {
+      const frameDuration = Number(Math.max(0.01, frameStepSec).toFixed(4));
 
       const uiDefs = {
         ui_defs: [
@@ -1491,7 +1510,7 @@
           format_version: 2,
           header: {
             name: `${packTitle}`,
-            description: `${packTitle} (${state.fps} FPS)`,
+            description: `${packTitle} (${state.frameStepSec.toFixed(2)}s/frame)`,
             uuid: uuidV4(),
             version: [1, 0, 0],
             min_engine_version: [1, 21, 0]
@@ -1512,13 +1531,13 @@
             },
             {
               folder_name: "1080",
-              name: `Animated Mode (${state.fps} FPS)`,
+              name: `Animated Mode (${state.frameStepSec.toFixed(2)}s/frame)`,
               memory_tier: 1
             }
           ]
         };
 
-        const uiFiles = buildBedrockUiFiles(frameKeys, state.fps, packTitle);
+        const uiFiles = buildBedrockUiFiles(frameKeys, state.frameStepSec, packTitle);
 
         zip.file("manifest.json", JSON.stringify(manifest, null, 2));
         zip.file("ui/_ui_defs.json", JSON.stringify(uiFiles.uiDefs, null, 2));
@@ -1545,7 +1564,7 @@
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
 
         progressFill.style.width = "100%";
-        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameKeys.length} frame @ ${state.fps} FPS).`;
+        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameKeys.length} frame • ${state.frameStepSec.toFixed(2)}s/frame).`;
       } catch (err) {
         statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
       } finally {
