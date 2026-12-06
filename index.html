@@ -3,422 +3,442 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Star Catcher - Mini Game</title>
+  <meta name="theme-color" content="#16a34a" />
+  <title>Bedrock UI Mod Maker</title>
+  <!-- JSZip để đóng gói .mcpack trực tiếp trên điện thoại -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
     }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      background: #0f172a;
-      color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--green-dark), var(--green));
+      padding: 14px 16px;
+      font-size: 17px;
+      font-weight: 800;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
     }
 
-    canvas {
+    .tag {
+      font-size: 11px;
+      background: rgba(0,0,0,0.28);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #86efac;
+    }
+
+    label {
       display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 10px 0 5px;
+      font-weight: 600;
     }
 
-    .hud {
-      position: fixed;
-      top: 14px;
-      left: 16px;
-      right: 16px;
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f172a;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+    }
+
+    /* Mô phỏng xem trước màn hình HUD */
+    .hud-preview {
+      position: relative;
+      height: 190px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 55%, #166534 55%, #14532d 100%);
+      border: 2px solid #475569;
+      margin-top: 8px;
+    }
+
+    .hud-top-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      pointer-events: none;
-      z-index: 5;
+      font-size: 11px;
       font-weight: 700;
-      font-size: 16px;
     }
 
-    .pill {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      backdrop-filter: blur(6px);
-      padding: 7px 14px;
-      border-radius: 999px;
+    .hud-box {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.25);
     }
 
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.84);
-      backdrop-filter: blur(6px);
+    .hotbar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 10;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.3);
     }
 
-    .overlay.hidden { display: none; }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 30px;
-      background: linear-gradient(90deg, #38bdf8, #facc15);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .slot {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(0,0,0,0.25);
     }
 
-    p {
-      margin: 6px 0;
-      color: #cbd5e1;
-      font-size: 15px;
-      max-width: 300px;
-      line-height: 1.5;
+    .slot.active {
+      border: 2px solid #facc15;
+      transform: translateY(-2px);
     }
 
-    .score-big {
-      font-size: 42px;
-      font-weight: 800;
-      color: #facc15;
-      margin: 10px 0 4px;
-    }
-
-    button {
-      margin-top: 18px;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
+    .btn-build {
+      width: 100%;
+      padding: 14px;
       border: none;
-      border-radius: 999px;
-      padding: 14px 32px;
-      font-size: 17px;
-      font-weight: 700;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--green), #22c55e);
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.3);
     }
 
-    button:active { transform: scale(0.96); }
+    .btn-build:active { transform: scale(0.98); }
+
+    pre {
+      background: #020617;
+      color: #a7f3d0;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      overflow-x: auto;
+      max-height: 210px;
+      border: 1px solid #1e293b;
+    }
+
+    .tip {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
+  <header>
+    <span>🧱 Bedrock UI Mod Maker</span>
+    <span class="tag">.MCPACK</span>
+  </header>
 
-  <div class="hud">
-    <div class="pill">⭐ <span id="scoreText">0</span></div>
-    <div class="pill" id="livesText">❤️❤️❤️</div>
-    <div class="pill">🏆 <span id="bestText">0</span></div>
-  </div>
+  <div class="container">
+    <!-- Xem trước trực tiếp -->
+    <div class="card">
+      <div class="title">👁️ Xem trước giao diện HUD</div>
+      <div id="hudPreview" class="hud-preview">
+        <div class="hud-top-bar">
+          <div id="prevCoord" class="hud-box">📍 120, 64, -80</div>
+          <div id="prevHearts" class="hud-box">❤️❤️❤️❤️❤️</div>
+        </div>
+        <div id="prevHotbar" class="hotbar">
+          <div class="slot active"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+      </div>
+      <div class="tip">Khung mô phỏng để bạn canh màu nền, độ trong suốt và bố cục HUD trước khi xuất file.</div>
+    </div>
 
-  <canvas id="gameCanvas"></canvas>
+    <!-- Cấu hình Pack & UI -->
+    <div class="card">
+      <div class="title">⚙️ Tùy chỉnh thông số UI</div>
 
-  <!-- Màn hình bắt đầu -->
-  <div id="startScreen" class="overlay">
-    <h1>🚀 STAR CATCHER</h1>
-    <p>Kéo ngón tay sang trái/phải để điều khiển phi thuyền.</p>
-    <p>⭐ Ăn sao vàng: <b>+10 điểm</b><br>💎 Ngọc xanh: <b>+30 điểm</b><br>☄️ Né thiên thạch đỏ!</p>
-    <button onclick="startGame()">CHƠI NGAY</button>
-  </div>
+      <label>Tên gói UI (Pack Name)</label>
+      <input id="packName" type="text" value="Custom Clean HUD" oninput="updatePreview()" />
 
-  <!-- Màn hình thua cuộc -->
-  <div id="gameOverScreen" class="overlay hidden">
-    <h1>💥 KẾT THÚC</h1>
-    <div class="score-big" id="finalScore">0</div>
-    <p id="bestNotice">Kỷ lục: 0</p>
-    <button onclick="startGame()">CHƠI LẠI</button>
+      <label>Mô tả gói</label>
+      <input id="packDesc" type="text" value="Tạo bằng Bedrock UI Mod Maker" />
+
+      <div class="grid-2">
+        <div>
+          <label>Màu khung UI</label>
+          <input id="uiColor" type="color" value="#0f172a" oninput="updatePreview()" />
+        </div>
+        <div>
+          <label>Độ trong suốt (<span id="alphaVal">75</span>%)</label>
+          <input id="uiAlpha" type="range" min="15" max="100" value="75" oninput="updatePreview()" />
+        </div>
+      </div>
+
+      <label>Kiểu bo góc Hotbar</label>
+      <select id="hotbarStyle" onchange="updatePreview()">
+        <option value="rounded">Bo tròn hiện đại</option>
+        <option value="sharp">Vuông cổ điển</option>
+        <option value="pill">Bo mềm tối giản</option>
+      </select>
+
+      <div class="check-row">
+        <span>Hiển thị tọa độ nhanh trên HUD</span>
+        <input id="showCoords" type="checkbox" checked onchange="updatePreview()" />
+      </div>
+
+      <div class="check-row">
+        <span>Ẩn thanh Boss Bar / thông báo phụ</span>
+        <input id="hideBoss" type="checkbox" onchange="updatePreview()" />
+      </div>
+    </div>
+
+    <!-- Nút xuất file .mcpack -->
+    <div class="card">
+      <button class="btn-build" onclick="buildMcpack()">📦 TẢI XUỐNG GÓI UI (.MCPACK)</button>
+      <div class="tip">
+        <b>Cách cài trên điện thoại:</b> Tải xong file <code>.mcpack</code> -> bấm mở file -> chọn <b>Minecraft</b> -> vào phần <b>Tài nguyên (Resource Packs)</b> trong Cài đặt hoặc World để kích hoạt.
+      </div>
+    </div>
+
+    <!-- Xem trước JSON sinh ra -->
+    <div class="card">
+      <div class="title">📄 Mã JSON sinh tự động (hud_screen.json)</div>
+      <pre id="jsonPreview"></pre>
+    </div>
   </div>
 
   <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const BEST_KEY = 'star_catcher_best_v1';
-    let bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
-    document.getElementById('bestText').textContent = bestScore;
-
-    let W = 0, H = 0;
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // Nền sao tĩnh
-    const bgStars = Array.from({ length: 55 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.6 + 0.4,
-      speed: Math.random() * 0.4 + 0.15
-    }));
-
-    let running = false;
-    let score = 0;
-    let lives = 3;
-    let items = [];
-    let particles = [];
-    let spawnTimer = 0;
-    let lastTime = 0;
-
-    const player = {
-      x: 0,
-      y: 0,
-      targetX: 0,
-      w: 54,
-      h: 22
-    };
-
-    function updateHud() {
-      document.getElementById('scoreText').textContent = score;
-      document.getElementById('bestText').textContent = bestScore;
-      document.getElementById('livesText').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
-    }
-
-    function startGame() {
-      score = 0;
-      lives = 3;
-      items = [];
-      particles = [];
-      spawnTimer = 0;
-      player.x = W / 2;
-      player.targetX = W / 2;
-      player.y = H - 85;
-      updateHud();
-
-      document.getElementById('startScreen').classList.add('hidden');
-      document.getElementById('gameOverScreen').classList.add('hidden');
-
-      running = true;
-      lastTime = performance.now();
-      requestAnimationFrame(loop);
-    }
-
-    function endGame() {
-      running = false;
-      let isNewRecord = false;
-      if (score > bestScore) {
-        bestScore = score;
-        localStorage.setItem(BEST_KEY, String(bestScore));
-        isNewRecord = true;
-      }
-      updateHud();
-
-      document.getElementById('finalScore').textContent = score;
-      document.getElementById('bestNotice').textContent = isNewRecord
-        ? `🎉 Kỷ lục mới: ${bestScore} điểm!`
-        : `Kỷ lục cao nhất: ${bestScore} điểm`;
-      document.getElementById('gameOverScreen').classList.remove('hidden');
-    }
-
-    // Điều khiển cảm ứng & chuột
-    function setPointerX(clientX) {
-      player.targetX = Math.max(player.w / 2 + 8, Math.min(W - player.w / 2 - 8, clientX));
-    }
-
-    canvas.addEventListener('touchstart', e => {
-      if (e.touches[0]) setPointerX(e.touches[0].clientX);
-    }, { passive: true });
-
-    canvas.addEventListener('touchmove', e => {
-      if (e.touches[0]) setPointerX(e.touches[0].clientX);
-    }, { passive: true });
-
-    canvas.addEventListener('mousemove', e => {
-      if (running) setPointerX(e.clientX);
-    });
-
-    function spawnItem() {
-      const difficulty = 1 + score / 250;
-      const roll = Math.random();
-      let type = 'star';
-      if (roll < 0.36) type = 'rock';
-      else if (roll < 0.48) type = 'gem';
-
-      const radius = type === 'rock' ? 18 : (type === 'gem' ? 14 : 15);
-      items.push({
-        type,
-        x: Math.random() * (W - 44) + 22,
-        y: -25,
-        r: radius,
-        vy: (210 + Math.random() * 140) * Math.min(2.3, difficulty),
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 4
+    function uuid() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
       });
     }
 
-    function burst(x, y, color) {
-      for (let i = 0; i < 12; i++) {
-        const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
-        const spd = 70 + Math.random() * 150;
-        particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 0.45,
-          color
-        });
-      }
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
     }
 
-    function loop(now) {
-      if (!running) return;
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+    function getUiConfig() {
+      const hex = document.getElementById('uiColor').value;
+      const alphaPct = parseInt(document.getElementById('uiAlpha').value, 10);
+      const alpha = +(alphaPct / 100).toFixed(2);
+      const rgb = hexToRgb(hex);
 
-      // Xóa khung hình
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, W, H);
+      return {
+        name: document.getElementById('packName').value.trim() || 'Custom Bedrock UI',
+        desc: document.getElementById('packDesc').value.trim() || 'Bedrock UI Resource Pack',
+        hex,
+        rgb,
+        alphaPct,
+        alpha,
+        hotbarStyle: document.getElementById('hotbarStyle').value,
+        showCoords: document.getElementById('showCoords').checked,
+        hideBoss: document.getElementById('hideBoss').checked
+      };
+    }
 
-      // Vẽ sao nền
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      for (const s of bgStars) {
-        s.y += s.speed * dt * 0.25;
-        if (s.y > 1) s.y = 0;
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fill();
+    function generateHudJson(cfg) {
+      const rNorm = +(cfg.rgb.r / 255).toFixed(3);
+      const gNorm = +(cfg.rgb.g / 255).toFixed(3);
+      const bNorm = +(cfg.rgb.b / 255).toFixed(3);
+
+      const obj = {
+        "namespace": "hud",
+        "custom_ui_theme_panel": {
+          "type": "panel",
+          "alpha": cfg.alpha,
+          "color": [rNorm, gNorm, bNorm],
+          "hotbar_style": cfg.hotbarStyle,
+          "show_coordinates": cfg.showCoords,
+          "hide_boss_bar": cfg.hideBoss
+        }
+      };
+
+      if (cfg.hideBoss) {
+        obj["boss_hud_panel"] = {
+          "enabled": false
+        };
       }
 
-      // Di chuyển tàu mượt
-      player.y = H - 85;
-      player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
+      return JSON.stringify(obj, null, 2);
+    }
 
-      // Sinh vật thể rơi
-      const interval = Math.max(0.26, 0.65 - score / 900);
-      spawnTimer += dt;
-      if (spawnTimer >= interval) {
-        spawnTimer = 0;
-        spawnItem();
+    function updatePreview() {
+      const cfg = getUiConfig();
+      document.getElementById('alphaVal').textContent = cfg.alphaPct;
+
+      const rgba = `rgba(${cfg.rgb.r}, ${cfg.rgb.g}, ${cfg.rgb.b}, ${cfg.alpha})`;
+      const radiusMap = { rounded: '8px', sharp: '0px', pill: '16px' };
+      const slotRadiusMap = { rounded: '4px', sharp: '0px', pill: '9px' };
+
+      const hotbarEl = document.getElementById('prevHotbar');
+      hotbarEl.style.background = rgba;
+      hotbarEl.style.borderRadius = radiusMap[cfg.hotbarStyle] || '8px';
+
+      document.querySelectorAll('#prevHotbar .slot').forEach(s => {
+        s.style.borderRadius = slotRadiusMap[cfg.hotbarStyle] || '4px';
+      });
+
+      const coordEl = document.getElementById('prevCoord');
+      coordEl.style.background = rgba;
+      coordEl.style.display = cfg.showCoords ? 'block' : 'none';
+
+      const heartsEl = document.getElementById('prevHearts');
+      heartsEl.style.background = rgba;
+
+      document.getElementById('jsonPreview').textContent = generateHudJson(cfg);
+    }
+
+    async function buildMcpack() {
+      if (typeof JSZip === 'undefined') {
+        alert('Chưa tải được thư viện JSZip. Hãy kiểm tra kết nối mạng rồi thử lại.');
+        return;
       }
 
-      // Cập nhật & vẽ vật thể
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        it.y += it.vy * dt;
-        it.rot += it.vrot * dt;
+      const cfg = getUiConfig();
+      const zip = new JSZip();
 
-        // Va chạm với tàu
-        const dx = Math.abs(it.x - player.x);
-        const dy = Math.abs(it.y - player.y);
-        if (dx < player.w * 0.55 + it.r * 0.7 && dy < player.h * 0.6 + it.r * 0.7) {
-          if (it.type === 'rock') {
-            lives--;
-            burst(it.x, it.y, '#ef4444');
-            updateHud();
-            items.splice(i, 1);
-            if (lives <= 0) {
-              endGame();
-              return;
-            }
-            continue;
-          } else {
-            const pts = it.type === 'gem' ? 30 : 10;
-            score += pts;
-            burst(it.x, it.y, it.type === 'gem' ? '#38bdf8' : '#facc15');
-            updateHud();
-            items.splice(i, 1);
-            continue;
+      const manifest = {
+        format_version: 2,
+        header: {
+          name: cfg.name,
+          description: cfg.desc,
+          uuid: uuid(),
+          version: [1, 0, 0],
+          min_engine_version: [1, 20, 0]
+        },
+        modules: [
+          {
+            type: "resources",
+            uuid: uuid(),
+            version: [1, 0, 0]
           }
-        }
+        ]
+      };
 
-        if (it.y > H + 40) {
-          items.splice(i, 1);
-          continue;
-        }
+      const uiDefs = {
+        ui_defs: [
+          "ui/custom_hud_theme.json"
+        ]
+      };
 
-        // Vẽ từng loại
-        ctx.save();
-        ctx.translate(it.x, it.y);
-        ctx.rotate(it.rot);
-        if (it.type === 'rock') {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(0, 0, it.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#991b1b';
-          ctx.beginPath();
-          ctx.arc(-5, -4, 4, 0, Math.PI * 2);
-          ctx.arc(6, 5, 3, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (it.type === 'gem') {
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.moveTo(0, -it.r);
-          ctx.lineTo(it.r, 0);
-          ctx.lineTo(0, it.r);
-          ctx.lineTo(-it.r, 0);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          drawStar(ctx, 0, 0, 5, it.r, it.r * 0.48, '#facc15');
-        }
-        ctx.restore();
-      }
+      zip.file("manifest.json", JSON.stringify(manifest, null, 2));
+      zip.file("ui/_ui_defs.json", JSON.stringify(uiDefs, null, 2));
+      zip.file("ui/custom_hud_theme.json", generateHudJson(cfg));
 
-      // Vẽ tàu người chơi
-      ctx.save();
-      ctx.translate(player.x, player.y);
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.moveTo(0, -20);
-      ctx.lineTo(player.w / 2, 12);
-      ctx.lineTo(0, 6);
-      ctx.lineTo(-player.w / 2, 12);
-      ctx.closePath();
-      ctx.fill();
+      const blob = await zip.generateAsync({ type: "blob" });
+      const safeName = cfg.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'bedrock_ui';
+      const fileName = `${safeName}.mcpack`;
 
-      // Lửa động cơ
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.arc(0, 13, 5 + Math.random() * 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Hiệu ứng hạt nổ
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = Math.max(0, p.life * 2);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      requestAnimationFrame(loop);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
-    function drawStar(c, cx, cy, spikes, outerR, innerR, color) {
-      let rot = (Math.PI / 2) * 3;
-      const step = Math.PI / spikes;
-      c.beginPath();
-      c.moveTo(cx, cy - outerR);
-      for (let i = 0; i < spikes; i++) {
-        c.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-        rot += step;
-        c.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-        rot += step;
-      }
-      c.closePath();
-      c.fillStyle = color;
-      c.fill();
-    }
+    updatePreview();
   </script>
 </body>
 </html>
