@@ -395,6 +395,7 @@
       font-size: 0.83rem;
       color: var(--muted);
       min-height: 40px;
+      word-break: break-word;
     }
 
     .progress-bar-wrap {
@@ -790,12 +791,12 @@
       const UI_COUNTER_KEY = "betmc_ui_next_index";
 
       const BETMC_MENU_ITEMS = [
-        { label: "Play", icon: "play" },
-        { label: "Dressing Room", icon: "shirt" },
-        { label: "Achievements", icon: "trophy" },
-        { label: "Settings", icon: "gear" },
-        { label: "Marketplace", icon: "store" },
-        { label: "Exit Game", icon: "close" }
+        { label: "Play" },
+        { label: "Dressing Room" },
+        { label: "Achievements" },
+        { label: "Settings" },
+        { label: "Marketplace" },
+        { label: "Exit Game" }
       ];
 
       const DEMO_FRAMES = [
@@ -1512,89 +1513,38 @@
         ctx.drawImage(src, cx - dw / 2, cy - dh / 2, dw, dh);
       }
 
-      function isCanvasBlack(ctx) {
-        try {
-          const px = ctx.getImageData(0, 0, 24, 24).data;
-          let nonZero = 0;
-          for (let i = 0; i < px.length; i += 4) {
-            if (px[i] > 2 || px[i + 1] > 2 || px[i + 2] > 2) {
-              nonZero++;
-            }
-          }
-          return nonZero === 0;
-        } catch (_) {
-          return false;
-        }
+      function canvasToPngBytesFast(canvas) {
+        const url = canvas.toDataURL("image/png");
+        const idx = url.indexOf(",");
+        if (idx === -1) throw new Error("Không tạo được dữ liệu PNG từ canvas.");
+        const bin = atob(url.slice(idx + 1));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
       }
 
-      function waitDecodedFrame(vid) {
+      function seekQuick(vid, t) {
         return new Promise((resolve) => {
+          const target = Math.min(Math.max(0, t), Math.max(0, state.videoDuration - 0.002));
+          if (Math.abs(vid.currentTime - target) < 0.01 && vid.readyState >= 2) {
+            setTimeout(resolve, 40);
+            return;
+          }
           let done = false;
           const finish = () => {
             if (done) return;
             done = true;
             clearTimeout(tm);
-            if (typeof vid.requestVideoFrameCallback === "function") {
-              try {
-                vid.requestVideoFrameCallback(() => resolve());
-                return;
-              } catch (_) {}
-            }
-            requestAnimationFrame(() => setTimeout(resolve, 60));
-          };
-          const tm = setTimeout(finish, 180);
-          finish();
-        });
-      }
-
-      function seekExact(vid, t) {
-        return new Promise((resolve) => {
-          const target = Math.min(Math.max(0, t), Math.max(0, state.videoDuration - 0.002));
-          let done = false;
-          const finish = async () => {
-            if (done) return;
-            done = true;
-            clearTimeout(tm);
             vid.removeEventListener("seeked", finish);
-            await waitDecodedFrame(vid);
-            resolve();
+            requestAnimationFrame(() => setTimeout(resolve, 50));
           };
-          const tm = setTimeout(finish, 1800);
+          const tm = setTimeout(finish, 600);
           vid.addEventListener("seeked", finish, { once: true });
           try {
             vid.currentTime = target;
-            if (Math.abs(vid.currentTime - target) < 0.004 && vid.readyState >= 2) finish();
           } catch (_) {
             finish();
           }
-        });
-      }
-
-      async function captureCleanFrameBytes(vid, ctx, canvas, targetSec) {
-        await seekExact(vid, targetSec);
-        drawToCanvas(ctx, canvas.width, canvas.height);
-
-        // Nếu bị đen đặc thì thử chờ thêm tối đa 3 lần cho trình duyệt giải mã xong frame
-        for (let attempt = 0; attempt < 3; attempt++) {
-          if (!isCanvasBlack(ctx)) break;
-          await new Promise((r) => setTimeout(r, 120));
-          await waitDecodedFrame(vid);
-          drawToCanvas(ctx, canvas.width, canvas.height);
-        }
-
-        return new Promise((resolve, reject) => {
-          canvas.toBlob(async (blob) => {
-            if (!blob) {
-              const b64 = canvas.toDataURL("image/png").split(",")[1];
-              const bin = atob(b64);
-              const out = new Uint8Array(bin.length);
-              for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-              resolve(out);
-              return;
-            }
-            const arr = new Uint8Array(await blob.arrayBuffer());
-            resolve(arr);
-          }, "image/png");
         });
       }
 
@@ -1662,7 +1612,7 @@
         }
         if (state.isExporting) return;
         if (typeof JSZip === "undefined") {
-          setStatus("Thiếu thư viện JSZip. Kiểm tra kết nối mạng rồi tải lại trang.");
+          setStatus("Không tải được JSZip. Kiểm tra mạng rồi thử lại.");
           return;
         }
 
@@ -1675,7 +1625,7 @@
 
         $("progressWrap").style.display = "block";
         $("progressFill").style.width = "5%";
-        setStatus("Đang dùng khung z1 đã giải nén và cắt từng frame...");
+        setStatus("Đang giải nén khung z1 và cắt frame...");
 
         try {
           if (!state.extractedZ1Files) await loadZ1Extracted();
@@ -1690,28 +1640,30 @@
           const canvas = document.createElement("canvas");
           canvas.width = 1280;
           canvas.height = 720;
-          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Không khởi tạo được ngữ cảnh 2D canvas.");
 
           const frames = [];
           if (state.mediaType === "image") {
             drawToCanvas(ctx, 1280, 720);
-            const b = await new Promise((resolve) => {
-              canvas.toBlob(async (blob) => resolve(new Uint8Array(await blob.arrayBuffer())), "image/png");
-            });
+            const b = canvasToPngBytesFast(canvas);
             frames.push(b);
             folder.set("betmc_background/betmc_background_frame/betmc_img_1_frame.png", b);
             folder.set("betmc_background/betmc_background_static.png", b);
+            $("progressFill").style.width = "80%";
           } else {
             buildFrameTimes();
             const times = state.frameTimes;
             for (let i = 0; i < times.length; i++) {
               const ord = i + 1;
-              const b = await captureCleanFrameBytes(vid, ctx, canvas, times[i]);
+              await seekQuick(vid, times[i]);
+              drawToCanvas(ctx, 1280, 720);
+              const b = canvasToPngBytesFast(canvas);
               frames.push(b);
               folder.set("betmc_background/betmc_background_frame/betmc_img_" + ord + "_frame.png", b);
               if (ord === 1) folder.set("betmc_background/betmc_background_static.png", b);
               $("progressFill").style.width = Math.round((ord / times.length) * 80) + "%";
-              setStatus("Đang cắt frame #" + ord + "/" + times.length + " và xếp vào khung z1...");
+              setStatus("Đang cắt frame #" + ord + "/" + times.length + " -> xếp vào khung z1...");
             }
           }
 
@@ -1755,9 +1707,8 @@
           }
           folder.set("textures/textures_list.json", enc.encode(JSON.stringify(texList, null, 2)));
 
-          // Nén thành .zip (PNG dùng STORE để giữ nguyên bytes ảnh) rồi đổi đuôi sang .mcpack
           $("progressFill").style.width = "92%";
-          setStatus("Đang nén toàn bộ thư mục thành .zip và đổi sang .mcpack...");
+          setStatus("Đang nén thành .zip và đổi đuôi sang .mcpack...");
           const zipOut = new JSZip();
           for (const [p, bytes] of folder.entries()) {
             const isPng = p.toLowerCase().endsWith(".png");
@@ -1796,9 +1747,9 @@
           $("exportedInfo").innerHTML = "<strong>" + fileName + "</strong><br/><span class='exported-sub'>" + frames.length + " frame • " + Math.max(1, Math.round(mcpackBlob.size / 1024)) + " KB</span>";
           $("exportedResultWrap").classList.add("show");
           $("progressFill").style.width = "100%";
-          setStatus("Xong " + fileName + ". Chọn Tải hoặc Tạm thời chưa tải.");
+          setStatus("Đã xuất xong " + fileName + ". Chọn Tải hoặc Tạm thời chưa tải.");
         } catch (err) {
-          setStatus("Lỗi xuất file: " + (err && err.message ? err.message : err));
+          setStatus("Lỗi khi xuất file: " + (err && err.message ? err.message : String(err)));
         } finally {
           state.isExporting = false;
           if (state.isPlaying && $("builderView").style.display !== "none") startLoop();
