@@ -17,7 +17,6 @@
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --danger: #ef4444;
-      --magenta: #ff00ff;
       --text: #f1f5f9;
       --muted: #94a3b8;
     }
@@ -28,7 +27,7 @@
 
     body {
       margin: 0;
-      padding: 18px;
+      padding: 16px;
       font-family: 'Nunito', sans-serif;
       background: var(--bg-app);
       color: var(--text);
@@ -46,19 +45,18 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 20px;
+      padding: 14px 18px;
     }
 
     .app-header h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
-      letter-spacing: 0.3px;
     }
 
     .app-header p {
       margin: 2px 0 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -101,7 +99,7 @@
       border: 1px solid rgba(255, 0, 255, 0.42);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
     }
 
@@ -109,7 +107,7 @@
       max-width: 1380px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.85fr);
+      grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.85fr);
       gap: 18px;
       align-items: start;
     }
@@ -131,7 +129,7 @@
       background: #090c10;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px;
     }
 
     .preview-frame {
@@ -139,14 +137,12 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       min-height: 180px;
-      background: radial-gradient(circle at 60% 35%, #1e293b 0%, #0b0f17 75%);
+      background: #090c12;
       border-radius: 8px;
       overflow: hidden;
       cursor: grab;
       touch-action: none;
       user-select: none;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      contain: layout style paint;
     }
 
     .preview-frame:active {
@@ -159,7 +155,6 @@
       background: radial-gradient(circle at 60% 35%, #1c2433 0%, #090c12 80%);
       z-index: 1;
       pointer-events: none;
-      overflow: hidden;
     }
 
     .demo-block-1 {
@@ -169,8 +164,6 @@
       width: 22%;
       height: 28%;
       background: #ffffff;
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
-      will-change: transform;
     }
 
     .demo-block-2 {
@@ -180,8 +173,6 @@
       width: 22%;
       height: 28%;
       background: #ff00ff;
-      box-shadow: 0 0 28px rgba(255, 0, 255, 0.45);
-      will-change: transform;
     }
 
     .media-layer {
@@ -190,11 +181,8 @@
       left: 50%;
       transform-origin: center center;
       pointer-events: none;
-      max-width: none;
-      max-height: none;
       z-index: 2;
-      background: #111827;
-      will-change: transform;
+      background: #090c12;
     }
 
     .betmc-ui-overlay {
@@ -202,7 +190,6 @@
       inset: 0;
       pointer-events: none;
       z-index: 5;
-      font-family: 'Nunito', sans-serif;
       background: linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.12) 42%, rgba(0, 0, 0, 0) 100%);
     }
 
@@ -210,24 +197,20 @@
       position: absolute;
       left: 3.4%;
       top: 50%;
-      transform: translate3d(0, -50%, 0);
+      transform: translateY(-50%);
       display: flex;
       flex-direction: column;
-      gap: clamp(3px, 0.45vw, 7px);
-      width: auto;
-      max-width: 68%;
+      gap: 4px;
     }
 
     .betmc-menu-btn {
       display: flex;
       align-items: center;
-      gap: clamp(6px, 0.8vw, 12px);
-      padding: clamp(2px, 0.35vw, 6px) clamp(6px, 0.7vw, 10px);
-      border-radius: 4px;
+      gap: 8px;
+      padding: 3px 8px;
       color: #ffffff;
       font-weight: 800;
       font-size: clamp(10px, 1.15vw, 15px);
-      line-height: 1.25;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 1.5px 1.5px 0 rgba(0, 0, 0, 0.95);
       white-space: nowrap;
     }
@@ -235,13 +218,10 @@
     .betmc-menu-icon {
       width: clamp(12px, 1.3vw, 17px);
       height: clamp(12px, 1.3vw, 17px);
-      flex: 0 0 auto;
       stroke: #ffffff;
       fill: none;
       stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.95));
+      flex: 0 0 auto;
     }
 
     .betmc-footer-info {
@@ -253,7 +233,6 @@
       font-weight: 700;
       line-height: 1.32;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 1px 1px 0 rgba(0, 0, 0, 0.95);
-      max-width: 92%;
     }
 
     .frame-pill {
@@ -324,7 +303,6 @@
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
-      touch-action: none;
     }
 
     .row-2 {
@@ -344,7 +322,6 @@
       padding: 8px 10px;
       font-family: 'Nunito', sans-serif;
       font-size: 0.85rem;
-      user-select: text;
     }
 
     .btn {
@@ -355,16 +332,10 @@
       font-weight: 800;
       font-size: 0.84rem;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
     .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      opacity: 0.82;
     }
 
     .btn-secondary {
@@ -479,7 +450,6 @@
       min-width: 0;
       font-size: 0.84rem;
       line-height: 1.45;
-      color: var(--text);
     }
 
     .exported-filename {
@@ -635,6 +605,7 @@
       font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.5;
+      white-space: pre-line;
     }
   </style>
 </head>
@@ -642,7 +613,7 @@
   <header class="app-header">
     <div>
       <h1>BetMC Start Screen Mod Builder</h1>
-      <p>Không giới hạn độ dài video • Cắt từng frame theo thứ tự -> xếp vào khung z1 -> nén .zip -> đổi .mcpack</p>
+      <p>Cắt từng frame theo thứ tự -> xếp vào khung z1 đã giải nén -> nén .zip -> đổi .mcpack</p>
     </div>
     <div class="header-right">
       <div class="tab-bar" role="tablist">
@@ -662,18 +633,16 @@
             <div id="demoBlock2" class="demo-block-2"></div>
           </div>
 
-          <video id="sourceVideo" class="media-layer" muted playsinline preload="auto" style="display:none;"></video>
+          <video id="sourceVideo" class="media-layer" muted playsinline webkit-playsinline preload="auto" style="display:none;"></video>
           <img id="sourceImage" class="media-layer" alt="Preview" style="display:none;" />
 
           <div id="betmcUiOverlay" class="betmc-ui-overlay">
             <div id="framePill" class="frame-pill">Demo Frame #1 / 8</div>
-
             <div id="uiMenuList" class="betmc-menu-stack"></div>
-
             <div class="betmc-footer-info">
-              <div id="uiCopyrightText">©Mojang AB</div>
-              <div id="uiPackVerText">BetMC UI v1-beta 1</div>
-              <div id="uiMcVerText">Version: v26.13 | Build: 42941344 | Release</div>
+              <div>©Mojang AB</div>
+              <div>BetMC UI v1-beta 1</div>
+              <div>Version: v26.13 | Build: 42941344 | Release</div>
             </div>
           </div>
         </div>
@@ -684,8 +653,8 @@
           <strong>Kéo trực tiếp</strong> trên khung để căn chỉnh • Tỷ lệ fit: <span id="fitRatioLabel">Demo 16:9</span>
         </div>
         <div class="toolbar-actions">
-          <button id="prevFrameBtn" class="btn btn-secondary" type="button" title="Xem frame trước">◀ Frame</button>
-          <button id="nextFrameBtn" class="btn btn-secondary" type="button" title="Xem frame kế tiếp">Frame ▶</button>
+          <button id="prevFrameBtn" class="btn btn-secondary" type="button">◀ Frame</button>
+          <button id="nextFrameBtn" class="btn btn-secondary" type="button">Frame ▶</button>
           <button id="togglePlayBtn" class="btn btn-secondary" type="button">Tạm dừng nền</button>
           <button id="autoFitBtn" class="btn btn-secondary" type="button">Tự căn vừa</button>
         </div>
@@ -710,7 +679,7 @@
           <label for="mediaInput">1. Chọn Video (mọi độ dài) hoặc Ảnh nền</label>
         </div>
         <input id="mediaInput" type="file" accept="video/*,image/*" />
-        <div class="hint">Video dài bao nhiêu đều tách đủ số frame theo đoạn bạn chọn; chưa chọn tệp sẽ hiển thị frame ví dụ trắng &amp; tím.</div>
+        <div class="hint">Chưa chọn tệp sẽ hiển thị frame ví dụ trắng &amp; tím.</div>
       </div>
 
       <div id="trimSection" class="control-group" style="display:none;">
@@ -762,17 +731,17 @@
           <label for="packNameInput">5. Tên gói Resource Pack</label>
         </div>
         <input id="packNameInput" type="text" value="ui1" autocomplete="off" />
-        <button id="exportBtn" class="btn btn-export" type="button" disabled>
+        <button id="exportBtn" class="btn btn-export" type="button">
           Xuất file
         </button>
 
         <div id="progressWrap" class="progress-bar-wrap">
           <div id="progressFill" class="progress-bar-fill"></div>
         </div>
-        <div id="statusBox" class="status-box">Đang tải &amp; giải nén khung xương z1... Chọn ảnh hoặc video để xuất file.</div>
+        <div id="statusBox" class="status-box">Sẵn sàng. Chọn video hoặc ảnh để xem trước và xuất file.</div>
 
         <div id="exportedResultWrap" class="exported-result-wrap">
-          <div id="exportedPreviewCard" class="exported-preview-card">
+          <div class="exported-preview-card">
             <img id="exportedThumb" class="exported-thumb" alt="Ảnh xem trước file xuất" />
             <div id="exportedInfo" class="exported-info"></div>
           </div>
@@ -788,8 +757,8 @@
   <section id="historyView" class="panel history-wrap" style="display:none;">
     <div class="history-header">
       <div>
-        <h2 style="margin:0; font-size:1.15rem; font-weight:900;">Lịch sử tệp `.mcpack` đã xuất</h2>
-        <p class="hint" style="margin:2px 0 0;">Xem frame đại diện, kiểm tra danh sách tệp bên trong, tải lại hoặc chọn nhiều tệp để xóa vĩnh viễn.</p>
+        <h2 style="margin:0; font-size:1.15rem; font-weight:900;">Lịch sử tệp .mcpack đã xuất</h2>
+        <p class="hint" style="margin:2px 0 0;">Xem frame đại diện, kiểm tra danh sách tệp bên trong, tải lại hoặc xóa nhiều tệp.</p>
       </div>
       <div class="toolbar-actions">
         <button id="deleteModeBtn" class="btn btn-danger" type="button">Xóa file</button>
@@ -800,7 +769,6 @@
         <button id="cancelDeleteBtn" class="btn btn-secondary" type="button" style="display:none;">Hủy</button>
       </div>
     </div>
-
     <div id="historyList" class="history-grid"></div>
   </section>
 
@@ -821,29 +789,18 @@
 
   <script>
     (function () {
-      const TEMPLATE_ZIP_CANDIDATES = ["./z1.zip", "./betmc_template.zip", "./New%20Folder%202.zip"];
+      const TEMPLATE_ZIP_CANDIDATES = ["./z1.zip", "./betmc_template.zip"];
       const DB_NAME = "BetMCBuilderHistoryDB";
       const DB_STORE = "mcpack_history";
       const UI_COUNTER_KEY = "betmc_ui_next_index";
 
-      const DEFAULT_BETMC_CONFIG = JSON.stringify(
-        {
-          namespace: "betmc_config",
-          betmc_main_config: {
-            "$betmc_frame_duration|default": 0.0833
-          }
-        },
-        null,
-        2
-      );
-
       const BETMC_MENU_ITEMS = [
-        { id: "play_button", label: "Play", icon: "play" },
-        { id: "dressing_room_button", label: "Dressing Room", icon: "shirt" },
-        { id: "achievement_button", label: "Achievements", icon: "trophy" },
-        { id: "settings_button", label: "Settings", icon: "gear" },
-        { id: "marketplace_button", label: "Marketplace", icon: "store" },
-        { id: "exit_button", label: "Exit Game", icon: "close" }
+        { label: "Play", icon: "play" },
+        { label: "Dressing Room", icon: "shirt" },
+        { label: "Achievements", icon: "trophy" },
+        { label: "Settings", icon: "gear" },
+        { label: "Marketplace", icon: "store" },
+        { label: "Exit Game", icon: "close" }
       ];
 
       const DEMO_FRAMES = [
@@ -857,81 +814,13 @@
         { b1x: "51%", b1y: "17%", b2x: "33%", b2y: "47%", s1: 1.01, s2: 1.0 }
       ];
 
-      const tabBuilderBtn = document.getElementById("tabBuilderBtn");
-      const tabHistoryBtn = document.getElementById("tabHistoryBtn");
-      const historyCountBadge = document.getElementById("historyCountBadge");
-      const builderView = document.getElementById("builderView");
-      const historyView = document.getElementById("historyView");
-
-      const previewFrame = document.getElementById("previewFrame");
-      const demoFrameLayer = document.getElementById("demoFrameLayer");
-      const demoBlock1 = document.getElementById("demoBlock1");
-      const demoBlock2 = document.getElementById("demoBlock2");
-      const sourceVideo = document.getElementById("sourceVideo");
-      const sourceImage = document.getElementById("sourceImage");
-      const betmcUiOverlay = document.getElementById("betmcUiOverlay");
-      const uiMenuList = document.getElementById("uiMenuList");
-      const framePill = document.getElementById("framePill");
-      const fitRatioLabel = document.getElementById("fitRatioLabel");
-      const prevFrameBtn = document.getElementById("prevFrameBtn");
-      const nextFrameBtn = document.getElementById("nextFrameBtn");
-      const togglePlayBtn = document.getElementById("togglePlayBtn");
-      const autoFitBtn = document.getElementById("autoFitBtn");
-
-      const mediaInput = document.getElementById("mediaInput");
-      const trimSection = document.getElementById("trimSection");
-      const trimStartInput = document.getElementById("trimStartInput");
-      const trimEndInput = document.getElementById("trimEndInput");
-      const trimScrubRange = document.getElementById("trimScrubRange");
-      const trimDurationLabel = document.getElementById("trimDurationLabel");
-      const totalVideoDurLabel = document.getElementById("totalVideoDurLabel");
-      const fullVideoBtn = document.getElementById("fullVideoBtn");
-
-      const zoomRange = document.getElementById("zoomRange");
-      const zoomValLabel = document.getElementById("zoomValLabel");
-      const panXLabel = document.getElementById("panXLabel");
-      const panYLabel = document.getElementById("panYLabel");
-
-      const fpsRange = document.getElementById("fpsRange");
-      const fpsValLabel = document.getElementById("fpsValLabel");
-      const frameDurationInput = document.getElementById("frameDurationInput");
-      const frameDurationValLabel = document.getElementById("frameDurationValLabel");
-      const syncDurationByFpsBtn = document.getElementById("syncDurationByFpsBtn");
-      const estFramesLabel = document.getElementById("estFramesLabel");
-
-      const packNameInput = document.getElementById("packNameInput");
-      const exportBtn = document.getElementById("exportBtn");
-      const progressWrap = document.getElementById("progressWrap");
-      const progressFill = document.getElementById("progressFill");
-      const statusBox = document.getElementById("statusBox");
-
-      const exportedResultWrap = document.getElementById("exportedResultWrap");
-      const exportedThumb = document.getElementById("exportedThumb");
-      const exportedInfo = document.getElementById("exportedInfo");
-      const downloadExportedBtn = document.getElementById("downloadExportedBtn");
-      const keepLaterExportedBtn = document.getElementById("keepLaterExportedBtn");
-
-      const historyList = document.getElementById("historyList");
-      const deleteModeBtn = document.getElementById("deleteModeBtn");
-      const selectAllDeleteBtn = document.getElementById("selectAllDeleteBtn");
-      const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
-      const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
-      const selectedDeleteCount = document.getElementById("selectedDeleteCount");
-
-      const historyModal = document.getElementById("historyModal");
-      const modalTitle = document.getElementById("modalTitle");
-      const modalPreviewImg = document.getElementById("modalPreviewImg");
-      const modalMeta = document.getElementById("modalMeta");
-      const modalFileList = document.getElementById("modalFileList");
-      const modalDownloadBtn = document.getElementById("modalDownloadBtn");
-      const closeModalBtn = document.getElementById("closeModalBtn");
+      const $ = (id) => document.getElementById(id);
 
       const state = {
         extractedZ1Files: null,
-        templateSource: "fallback",
         mediaType: null,
-        mediaWidth: 1920,
-        mediaHeight: 1080,
+        mediaWidth: 1280,
+        mediaHeight: 720,
         videoDuration: 0,
         trimStart: 0,
         trimEnd: 5,
@@ -940,7 +829,7 @@
         panX: 0,
         panY: 0,
         fps: 12,
-        frameDurationSec: Number((1 / 12).toFixed(4)),
+        frameDurationSec: 0.0833,
         frameTimes: [],
         currentFrameIdx: 0,
         isPlaying: true,
@@ -950,7 +839,6 @@
         dragOriginPanX: 0,
         dragOriginPanY: 0,
         isExporting: false,
-        isScrubbingSlider: false,
         activeObjectUrl: null,
         exportedThumbUrl: null,
         pendingExportItem: null,
@@ -961,716 +849,533 @@
       };
 
       let previewRafId = null;
-      let lastFrameAdvanceTime = 0;
+      let lastDemoTick = 0;
       let dbInstance = null;
 
-      function getNextUiNumber() {
-        let maxNum = 0;
-        try {
-          const saved = parseInt(localStorage.getItem(UI_COUNTER_KEY) || "0", 10);
-          if (Number.isFinite(saved) && saved > maxNum) maxNum = saved;
-        } catch (_) {}
-
-        for (const item of state.historyItems) {
-          const m = String(item.fileName || item.title || "").match(/^ui(\d+)(?:\.mcpack)?$/i);
-          if (m) {
-            const n = parseInt(m[1], 10);
-            if (Number.isFinite(n) && n > maxNum) maxNum = n;
-          }
-        }
-        return maxNum + 1;
+      function setStatus(msg) {
+        if ($("statusBox")) $("statusBox").textContent = msg;
       }
 
-      function setNextUiNumber(usedNum) {
-        try {
-          const cur = parseInt(localStorage.getItem(UI_COUNTER_KEY) || "0", 10) || 0;
-          if (usedNum > cur) {
-            localStorage.setItem(UI_COUNTER_KEY, String(usedNum));
-          }
-        } catch (_) {}
-      }
-
-      function applyDefaultUiNameIfNeeded() {
-        const currentVal = (packNameInput.value || "").trim();
-        if (!currentVal || /^ui\d+$/i.test(currentVal)) {
-          packNameInput.value = "ui" + getNextUiNumber();
+      function syncMediaLayerVisibility() {
+        const demo = $("demoFrameLayer");
+        const vid = $("sourceVideo");
+        const img = $("sourceImage");
+        if (state.mediaType === "video") {
+          demo.style.display = "none";
+          vid.style.display = "block";
+          img.style.display = "none";
+        } else if (state.mediaType === "image") {
+          demo.style.display = "none";
+          vid.style.display = "none";
+          img.style.display = "block";
+        } else {
+          demo.style.display = "block";
+          vid.style.display = "none";
+          img.style.display = "none";
         }
       }
 
-      function ensureStageVisibility() {
-        betmcUiOverlay.style.display = "block";
-        betmcUiOverlay.style.opacity = "1";
-        betmcUiOverlay.style.visibility = "visible";
+      function computeCoverScale() {
+        const frame = $("previewFrame");
+        const fw = Math.max(1, frame.clientWidth || 640);
+        const fh = Math.max(1, frame.clientHeight || 360);
+        const mw = Math.max(1, state.mediaWidth || 1280);
+        const mh = Math.max(1, state.mediaHeight || 720);
+        const scale = Math.max(fw / mw, fh / mh);
+        state.autoCoverScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+        $("fitRatioLabel").textContent = state.autoCoverScale.toFixed(2) + "x (" + (mw / mh).toFixed(2) + ")";
+      }
+
+      function renderDemo(idx) {
+        syncMediaLayerVisibility();
+        const len = DEMO_FRAMES.length;
+        const safe = ((idx % len) + len) % len;
+        state.currentFrameIdx = safe;
+        const d = DEMO_FRAMES[safe];
+        const z = state.zoomPercent / 100;
+        $("demoBlock1").style.left = d.b1x;
+        $("demoBlock1").style.top = d.b1y;
+        $("demoBlock1").style.transform = "translate(" + (state.panX * 0.3).toFixed(1) + "px," + (state.panY * 0.3).toFixed(1) + "px) scale(" + (z * d.s1).toFixed(3) + ")";
+        $("demoBlock2").style.left = d.b2x;
+        $("demoBlock2").style.top = d.b2y;
+        $("demoBlock2").style.transform = "translate(" + (state.panX * 0.3).toFixed(1) + "px," + (state.panY * 0.3).toFixed(1) + "px) scale(" + (z * d.s2).toFixed(3) + ")";
+        $("framePill").textContent = "Demo Frame #" + (safe + 1) + " / " + len;
+      }
+
+      function applyMediaTransform() {
+        syncMediaLayerVisibility();
+        $("zoomValLabel").textContent = state.zoomPercent + "%";
+        $("panXLabel").textContent = Math.round(state.panX) + "px";
+        $("panYLabel").textContent = Math.round(state.panY) + "px";
 
         if (!state.mediaType) {
-          demoFrameLayer.style.display = "block";
-          sourceVideo.style.display = "none";
-          sourceImage.style.display = "none";
-        } else if (state.mediaType === "video") {
-          demoFrameLayer.style.display = "none";
-          sourceVideo.style.display = "block";
-          sourceImage.style.display = "none";
-        } else if (state.mediaType === "image") {
-          demoFrameLayer.style.display = "none";
-          sourceVideo.style.display = "none";
-          sourceImage.style.display = "block";
-        }
-      }
-
-      function formatSizeUnits(bytes) {
-        if (!bytes || bytes <= 0) return "0 KB";
-        if (bytes >= 1024 * 1024 * 1024) {
-          return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
-        }
-        if (bytes >= 1024 * 1024) {
-          return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-        }
-        return Math.max(1, Math.round(bytes / 1024)) + " KB";
-      }
-
-      function openHistoryDb() {
-        return new Promise((resolve, reject) => {
-          if (typeof indexedDB === "undefined") {
-            reject(new Error("IndexedDB không khả dụng"));
-            return;
-          }
-          if (dbInstance) {
-            resolve(dbInstance);
-            return;
-          }
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(DB_STORE)) {
-              db.createObjectStore(DB_STORE, { keyPath: "id" });
-            }
-          };
-          req.onsuccess = () => {
-            dbInstance = req.result;
-            resolve(dbInstance);
-          };
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function saveHistoryRecord(record) {
-        const db = await openHistoryDb();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, "readwrite");
-          tx.objectStore(DB_STORE).put(record);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function loadAllHistoryRecords() {
-        const db = await openHistoryDb();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, "readonly");
-          const req = tx.objectStore(DB_STORE).getAll();
-          req.onsuccess = () => {
-            const items = Array.isArray(req.result) ? req.result : [];
-            items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            resolve(items);
-          };
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function deleteHistoryRecordsPermanently(ids) {
-        const db = await openHistoryDb();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, "readwrite");
-          const store = tx.objectStore(DB_STORE);
-          ids.forEach((id) => store.delete(id));
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function refreshHistoryUI() {
-        try {
-          state.historyItems = await loadAllHistoryRecords();
-        } catch (_) {
-          state.historyItems = [];
-        }
-        historyCountBadge.textContent = String(state.historyItems.length);
-        applyDefaultUiNameIfNeeded();
-        renderHistoryList();
-      }
-
-      function updateDeleteToolbarUI() {
-        if (state.deleteSelectMode) {
-          deleteModeBtn.style.display = "none";
-          selectAllDeleteBtn.style.display = "inline-block";
-          confirmDeleteBtn.style.display = "inline-block";
-          cancelDeleteBtn.style.display = "inline-block";
-          selectedDeleteCount.textContent = String(state.selectedIdsForDelete.size);
-          confirmDeleteBtn.disabled = state.selectedIdsForDelete.size === 0;
-        } else {
-          deleteModeBtn.style.display = "inline-block";
-          selectAllDeleteBtn.style.display = "none";
-          confirmDeleteBtn.style.display = "none";
-          cancelDeleteBtn.style.display = "none";
-        }
-      }
-
-      function renderHistoryList() {
-        historyList.innerHTML = "";
-        updateDeleteToolbarUI();
-
-        if (!state.historyItems.length) {
-          historyList.innerHTML = '<div class="hint" style="grid-column:1/-1;">Chưa có tệp .mcpack nào trong lịch sử. Hãy xuất gói ở tab Trình tạo.</div>';
+          renderDemo(state.currentFrameIdx);
           return;
         }
-
-        state.historyItems.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "history-card" + (state.selectedIdsForDelete.has(item.id) ? " selected" : "");
-
-          const thumbWrap = document.createElement("div");
-          thumbWrap.className = "history-thumb-wrap";
-
-          if (state.deleteSelectMode) {
-            const cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.className = "history-checkbox";
-            cb.checked = state.selectedIdsForDelete.has(item.id);
-            cb.addEventListener("change", () => {
-              if (cb.checked) {
-                state.selectedIdsForDelete.add(item.id);
-              } else {
-                state.selectedIdsForDelete.delete(item.id);
-              }
-              renderHistoryList();
-            });
-            thumbWrap.appendChild(cb);
-          }
-
-          const img = document.createElement("img");
-          img.className = "history-thumb";
-          const thumbUrl = item.previewBlob ? URL.createObjectURL(item.previewBlob) : "";
-          img.src = thumbUrl;
-          img.alt = item.fileName || item.title;
-          thumbWrap.appendChild(img);
-          card.appendChild(thumbWrap);
-
-          const body = document.createElement("div");
-          body.className = "history-body";
-
-          const title = document.createElement("div");
-          title.className = "history-title";
-          title.textContent = item.fileName || (item.title + ".mcpack");
-          body.appendChild(title);
-
-          const meta = document.createElement("div");
-          meta.className = "history-meta";
-          const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleString("vi-VN") : "";
-          meta.innerHTML = item.frameCount + " frame.<br/>Kích thước: " + formatSizeUnits(item.sizeBytes) + "<br/>" + dateStr;
-          body.appendChild(meta);
-
-          const actions = document.createElement("div");
-          actions.className = "history-actions";
-
-          const viewBtn = document.createElement("button");
-          viewBtn.className = "btn btn-secondary";
-          viewBtn.type = "button";
-          viewBtn.textContent = "Xem";
-          viewBtn.addEventListener("click", () => openHistoryModal(item.id));
-
-          const dlBtn = document.createElement("button");
-          dlBtn.className = "btn btn-secondary";
-          dlBtn.type = "button";
-          dlBtn.textContent = "Tải lại";
-          dlBtn.addEventListener("click", () => triggerBlobDownload(item.mcpackBlob, item.fileName || "ui1.mcpack"));
-
-          actions.appendChild(viewBtn);
-          actions.appendChild(dlBtn);
-          body.appendChild(actions);
-          card.appendChild(body);
-          historyList.appendChild(card);
-        });
+        const el = state.mediaType === "video" ? $("sourceVideo") : $("sourceImage");
+        const totalScale = (state.autoCoverScale * (state.zoomPercent / 100)).toFixed(4);
+        el.style.width = state.mediaWidth + "px";
+        el.style.height = state.mediaHeight + "px";
+        el.style.transform = "translate(-50%, -50%) translate(" + state.panX.toFixed(1) + "px, " + state.panY.toFixed(1) + "px) scale(" + totalScale + ")";
       }
 
-      function triggerBlobDownload(blob, fileName) {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      }
-
-      async function openHistoryModal(id) {
-        const item = state.historyItems.find((x) => x.id === id);
-        if (!item) return;
-        state.activeModalItemId = id;
-        modalTitle.textContent = item.fileName || item.title;
-        modalPreviewImg.src = item.previewBlob ? URL.createObjectURL(item.previewBlob) : "";
-        modalMeta.textContent = item.frameCount + " frame. • Kích thước: " + formatSizeUnits(item.sizeBytes) + " • Thời lượng frame: " + item.frameDurationSec + "s • UUID: " + item.headerUuid;
-
-        modalFileList.textContent = "Đang đọc danh sách tệp bên trong .mcpack...";
-        historyModal.classList.add("open");
-
-        try {
-          if (typeof JSZip === "undefined") {
-            modalFileList.textContent = "Không có JSZip để liệt kê tệp.";
-            return;
-          }
-          const zip = await JSZip.loadAsync(await item.mcpackBlob.arrayBuffer());
-          const names = Object.keys(zip.files).filter((k) => !zip.files[k].dir);
-          modalFileList.textContent = "Tổng " + names.length + " tệp:\n" + names.join("\n");
-        } catch (_) {
-          modalFileList.textContent = "Không thể liệt kê tệp trong gói.";
-        }
-      }
-
-      closeModalBtn.addEventListener("click", () => historyModal.classList.remove("open"));
-      historyModal.addEventListener("click", (e) => {
-        if (e.target === historyModal) historyModal.classList.remove("open");
-      });
-
-      modalDownloadBtn.addEventListener("click", () => {
-        const item = state.historyItems.find((x) => x.id === state.activeModalItemId);
-        if (item) {
-          triggerBlobDownload(item.mcpackBlob, item.fileName || "ui1.mcpack");
-        }
-      });
-
-      deleteModeBtn.addEventListener("click", () => {
-        state.deleteSelectMode = true;
-        state.selectedIdsForDelete.clear();
-        renderHistoryList();
-      });
-
-      cancelDeleteBtn.addEventListener("click", () => {
-        state.deleteSelectMode = false;
-        state.selectedIdsForDelete.clear();
-        renderHistoryList();
-      });
-
-      selectAllDeleteBtn.addEventListener("click", () => {
-        if (state.selectedIdsForDelete.size === state.historyItems.length) {
-          state.selectedIdsForDelete.clear();
-        } else {
-          state.selectedIdsForDelete = new Set(state.historyItems.map((x) => x.id));
-        }
-        renderHistoryList();
-      });
-
-      confirmDeleteBtn.addEventListener("click", async () => {
-        const ids = Array.from(state.selectedIdsForDelete);
-        if (!ids.length) return;
-        const ok = window.confirm("Xóa vĩnh viễn " + ids.length + " tệp .mcpack đã chọn khỏi lịch sử? Hành động này không thể hoàn tác.");
-        if (!ok) return;
-
-        await deleteHistoryRecordsPermanently(ids);
-        state.deleteSelectMode = false;
-        state.selectedIdsForDelete.clear();
-        await refreshHistoryUI();
-      });
-
-      tabBuilderBtn.addEventListener("click", () => {
-        tabBuilderBtn.classList.add("active");
-        tabHistoryBtn.classList.remove("active");
-        builderView.style.display = "grid";
-        historyView.style.display = "none";
-        ensureStageVisibility();
-        computeAutoCoverScale();
-        applyTransformToLayer();
-        if (state.isPlaying && !state.isExporting) startPreviewLoop();
-      });
-
-      tabHistoryBtn.addEventListener("click", async () => {
-        tabHistoryBtn.classList.add("active");
-        tabBuilderBtn.classList.remove("active");
-        builderView.style.display = "none";
-        historyView.style.display = "block";
-        stopPreviewLoop();
-        sourceVideo.pause();
-        await refreshHistoryUI();
-      });
-
-      async function loadAndExtractZ1Template() {
-        if (typeof JSZip === "undefined") {
-          state.extractedZ1Files = new Map();
-          state.templateSource = "fallback-no-jszip";
-          statusBox.textContent = "Đang dùng khung xương dự phòng. Chọn ảnh hoặc video để xuất file.";
-          return;
-        }
-
-        for (const candidateUrl of TEMPLATE_ZIP_CANDIDATES) {
-          try {
-            const resp = await fetch(candidateUrl, { cache: "no-store" });
-            if (!resp.ok) continue;
-            const buf = await resp.arrayBuffer();
-            const zip = await JSZip.loadAsync(buf);
-            const fileMap = new Map();
-
-            for (const entry of Object.values(zip.files)) {
-              if (entry.dir) continue;
-              const p = entry.name.replace(/^\/+/, "");
-              if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
-              if (p === "betmc_background/betmc_background_static.png") continue;
-              const bytes = await entry.async("uint8array");
-              fileMap.set(p, new Uint8Array(bytes));
-            }
-
-            state.extractedZ1Files = fileMap;
-            state.templateSource = candidateUrl;
-            statusBox.textContent = "Đã giải nén khung " + candidateUrl + " (" + fileMap.size + " tệp). Chọn ảnh hoặc video để xuất file.";
-            return;
-          } catch (_) {}
-        }
-
-        state.extractedZ1Files = new Map();
-        state.templateSource = "fallback";
-        statusBox.textContent = "Đang dùng khung xương BetMC tích hợp sẵn. Chọn ảnh hoặc video để xuất file.";
-      }
-
-      function createIconSvg(kind) {
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.classList.add("betmc-menu-icon");
-
-        const paths = {
-          play: ["M7 5l11 7-11 7V5z"],
-          shirt: ["M8 4l4 2 4-2 4 3-2 4h-2v9H10v-9H8L6 7l2-3z"],
-          trophy: ["M6 4h12v5a6 6 0 0 1-12 0V4z", "M12 15v4", "M8 20h8", "M4 6h2", "M18 6h2"],
-          gear: ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z", "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"],
-          store: ["M4 5h16l-1.5 6h-13L4 5z", "M6 11v9h12v-9", "M10 20v-5h4v5"],
-          close: ["M6 6l12 12", "M18 6L6 18"]
-        };
-
-        (paths[kind] || paths.play).forEach((d) => {
-          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          p.setAttribute("d", d);
-          svg.appendChild(p);
-        });
-        return svg;
-      }
-
-      function renderBetmcMenu() {
-        uiMenuList.innerHTML = "";
-        BETMC_MENU_ITEMS.forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "betmc-menu-btn";
-          row.appendChild(createIconSvg(item.icon));
-          const span = document.createElement("span");
-          span.textContent = item.label;
-          row.appendChild(span);
-          uiMenuList.appendChild(row);
-        });
-      }
-
-      function renderDemoFrame(idx) {
-        ensureStageVisibility();
-        const totalDemo = DEMO_FRAMES.length;
-        const safeIdx = ((idx % totalDemo) + totalDemo) % totalDemo;
-        state.currentFrameIdx = safeIdx;
-        const d = DEMO_FRAMES[safeIdx];
-        const zoomFactor = state.zoomPercent / 100;
-        const px = (state.panX * 0.35).toFixed(1);
-        const py = (state.panY * 0.35).toFixed(1);
-
-        demoBlock1.style.left = d.b1x;
-        demoBlock1.style.top = d.b1y;
-        demoBlock1.style.transform = "translate3d(" + px + "px, " + py + "px, 0) scale(" + (zoomFactor * d.s1).toFixed(3) + ")";
-
-        demoBlock2.style.left = d.b2x;
-        demoBlock2.style.top = d.b2y;
-        demoBlock2.style.transform = "translate3d(" + px + "px, " + py + "px, 0) scale(" + (zoomFactor * d.s2).toFixed(3) + ")";
-
-        framePill.textContent = "Demo Frame #" + (safeIdx + 1) + " / " + totalDemo + " (" + state.frameDurationSec + "s/f)";
-      }
-
-      function computeFrameCount(segStart, segEnd, fps) {
-        const safeDur = Math.max(0.05, segEnd - segStart);
-        return Math.max(1, Math.round(safeDur * fps));
-      }
-
-      function buildFrameTimeline() {
+      function buildFrameTimes() {
         if (state.mediaType !== "video") {
           state.frameTimes = [0];
           state.currentFrameIdx = 0;
           return;
         }
-        const segStart = Math.max(0, state.trimStart);
-        const segEnd = Math.max(segStart + 0.05, Math.min(state.videoDuration, state.trimEnd));
-        const totalFrames = computeFrameCount(segStart, segEnd, state.fps);
-        const stepSec = 1 / Math.max(1, state.fps);
-        const maxValidTime = Math.max(0, state.videoDuration - 0.002);
-
-        const times = [];
-        let prevT = -1;
-        for (let i = 0; i < totalFrames; i++) {
-          const rawTime = segStart + i * stepSec;
-          const clampedTime = Math.min(segEnd, maxValidTime, rawTime);
-          const safeT = Number(Math.max(prevT >= 0 ? prevT : 0, clampedTime).toFixed(5));
-          times.push(safeT);
-          prevT = safeT;
+        const s = Math.max(0, state.trimStart);
+        const e = Math.max(s + 0.05, Math.min(state.videoDuration, state.trimEnd));
+        const count = Math.max(1, Math.round((e - s) * state.fps));
+        const step = 1 / Math.max(1, state.fps);
+        const maxT = Math.max(0, state.videoDuration - 0.002);
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push(Number(Math.min(e, maxT, s + i * step).toFixed(5)));
         }
-        state.frameTimes = times;
-        state.currentFrameIdx = Math.min(state.currentFrameIdx, Math.max(0, totalFrames - 1));
+        state.frameTimes = arr;
+        state.currentFrameIdx = Math.min(state.currentFrameIdx, arr.length - 1);
       }
 
-      function syncVideoToFrame(idx, forceSeek) {
-        const total = state.frameTimes.length;
-        if (!total) return;
-        const safeIdx = ((idx % total) + total) % total;
-        state.currentFrameIdx = safeIdx;
-        const targetTime = state.frameTimes[safeIdx];
-
-        if (forceSeek || !state.isPlaying) {
-          if (!sourceVideo.seeking && Math.abs(sourceVideo.currentTime - targetTime) > 0.015) {
-            try {
-              sourceVideo.currentTime = targetTime;
-            } catch (_) {}
-          }
+      function updateLabels() {
+        $("fpsValLabel").textContent = state.fps + " FPS";
+        $("frameDurationValLabel").textContent = state.frameDurationSec + "s";
+        if (document.activeElement !== $("frameDurationInput")) {
+          $("frameDurationInput").value = state.frameDurationSec;
         }
-        framePill.textContent = "Frame #" + (safeIdx + 1) + " / " + total + " (" + state.frameDurationSec + "s/f)";
-      }
-
-      function showFrameByIndex(idx, forceSeek) {
-        ensureStageVisibility();
-        if (state.mediaType === "video") {
-          syncVideoToFrame(idx, Boolean(forceSeek));
-        } else if (state.mediaType === "image") {
-          framePill.textContent = "Frame #1 / 1 (" + state.frameDurationSec + "s/f)";
-        } else {
-          renderDemoFrame(idx);
-        }
-      }
-
-      function stepSingleFrame(delta) {
-        state.isPlaying = false;
-        togglePlayBtn.textContent = "Tiếp tục nền";
-        stopPreviewLoop();
-        if (state.mediaType === "video") {
-          sourceVideo.pause();
-          showFrameByIndex(state.currentFrameIdx + delta, true);
-        } else if (!state.mediaType) {
-          renderDemoFrame(state.currentFrameIdx + delta);
-        }
-      }
-
-      function computeAutoCoverScale() {
-        const frameRect = previewFrame.getBoundingClientRect();
-        const fw = Math.max(1, frameRect.width || previewFrame.clientWidth || 640);
-        const fh = Math.max(1, frameRect.height || previewFrame.clientHeight || 360);
-        const mw = Math.max(1, state.mediaWidth || 1920);
-        const mh = Math.max(1, state.mediaHeight || 1080);
-
-        const frameRatio = fw / fh;
-        const mediaRatio = mw / mh;
-        const coverScale = Math.max(fw / mw, fh / mh);
-        state.autoCoverScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
-        fitRatioLabel.textContent = state.autoCoverScale.toFixed(2) + "x (" + mediaRatio.toFixed(2) + " vs " + frameRatio.toFixed(2) + ")";
-      }
-
-      function applyTransformToLayer() {
-        ensureStageVisibility();
-        zoomValLabel.textContent = state.zoomPercent + "%";
-        panXLabel.textContent = Math.round(state.panX) + "px";
-        panYLabel.textContent = Math.round(state.panY) + "px";
-
-        if (!state.mediaType) {
-          renderDemoFrame(state.currentFrameIdx);
-          return;
-        }
-
-        const activeEl = state.mediaType === "video" ? sourceVideo : sourceImage;
-        const userZoom = state.zoomPercent / 100;
-        const totalScale = (state.autoCoverScale * userZoom).toFixed(4);
-        const px = state.panX.toFixed(1);
-        const py = state.panY.toFixed(1);
-
-        activeEl.style.width = state.mediaWidth + "px";
-        activeEl.style.height = state.mediaHeight + "px";
-        activeEl.style.transform = "translate3d(-50%, -50%, 0) translate3d(" + px + "px, " + py + "px, 0) scale(" + totalScale + ")";
-      }
-
-      function updateEstimates() {
-        fpsValLabel.textContent = state.fps + " FPS";
-        frameDurationValLabel.textContent = state.frameDurationSec + "s";
-        if (document.activeElement !== frameDurationInput) {
-          frameDurationInput.value = state.frameDurationSec;
-        }
-
         if (state.mediaType === "image") {
-          estFramesLabel.textContent = "1 frame (Ảnh tĩnh)";
+          $("estFramesLabel").textContent = "1 frame (Ảnh tĩnh)";
         } else if (state.mediaType === "video") {
-          const segDur = Math.max(0.05, state.trimEnd - state.trimStart);
-          const count = computeFrameCount(state.trimStart, state.trimEnd, state.fps);
-          estFramesLabel.textContent = count + " frames (đoạn " + segDur.toFixed(1) + "s)";
-          trimDurationLabel.textContent = segDur.toFixed(1) + "s";
+          const seg = Math.max(0.05, state.trimEnd - state.trimStart);
+          const cnt = Math.max(1, Math.round(seg * state.fps));
+          $("trimDurationLabel").textContent = seg.toFixed(1) + "s";
+          $("estFramesLabel").textContent = cnt + " frames (" + seg.toFixed(1) + "s)";
         } else {
-          estFramesLabel.textContent = DEMO_FRAMES.length + " (Demo Trắng/Tím)";
+          $("estFramesLabel").textContent = DEMO_FRAMES.length + " (Demo)";
         }
       }
 
-      function updateTrimLabelsOnly(startVal, endVal) {
-        const segDur = Math.max(0.05, endVal - startVal);
-        const count = computeFrameCount(startVal, endVal, state.fps);
-        trimDurationLabel.textContent = segDur.toFixed(1) + "s";
-        if (state.mediaType === "video") {
-          estFramesLabel.textContent = count + " frames (đoạn " + segDur.toFixed(1) + "s)";
-        }
-      }
-
-      function commitTrimValues(seekNow) {
-        if (state.mediaType !== "video") return;
-
-        let start = parseFloat(trimStartInput.value);
-        let end = parseFloat(trimEndInput.value);
-        if (Number.isNaN(start)) start = 0;
-        if (Number.isNaN(end)) end = state.videoDuration;
-
-        const maxDur = state.videoDuration;
-        start = Math.max(0, Math.min(start, Math.max(0, maxDur - 0.05)));
-        end = Math.max(start + 0.05, Math.min(end, maxDur));
-
-        state.trimStart = Number(start.toFixed(2));
-        state.trimEnd = Number(end.toFixed(2));
-
-        if (document.activeElement !== trimStartInput) {
-          trimStartInput.value = state.trimStart;
-        }
-        if (document.activeElement !== trimEndInput) {
-          trimEndInput.value = state.trimEnd;
-        }
-        if (document.activeElement !== trimScrubRange && !state.isScrubbingSlider) {
-          trimScrubRange.value = state.trimStart;
-        }
-
-        buildFrameTimeline();
-        updateEstimates();
-
-        if (seekNow && sourceVideo.readyState >= 1) {
-          showFrameByIndex(0, true);
-        }
-      }
-
-      function startPreviewLoop() {
-        stopPreviewLoop();
-        ensureStageVisibility();
-        if (!state.isPlaying || state.isExporting) return;
-
-        if (state.mediaType === "video" && state.frameTimes.length > 0) {
-          sourceVideo.loop = false;
-          const p = sourceVideo.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => {});
-          }
-        }
-
-        lastFrameAdvanceTime = performance.now();
-
-        function tick(now) {
-          if (!state.isPlaying || state.isExporting) return;
-
-          if (state.mediaType === "video" && state.frameTimes.length > 0) {
-            const segStart = state.frameTimes[0];
-            const segEnd = Math.min(state.videoDuration, state.trimEnd);
-            const curT = sourceVideo.currentTime;
-
-            if (sourceVideo.ended || curT >= segEnd - 0.02) {
-              try {
-                sourceVideo.currentTime = segStart;
-              } catch (_) {}
-              if (sourceVideo.paused) {
-                const p2 = sourceVideo.play();
-                if (p2 && typeof p2.catch === "function") {
-                  p2.catch(() => {});
-                }
-              }
-            }
-
-            let activeIdx = 0;
-            for (let i = 0; i < state.frameTimes.length; i++) {
-              if (curT + 0.004 >= state.frameTimes[i]) {
-                activeIdx = i;
-              } else {
-                break;
-              }
-            }
-            state.currentFrameIdx = activeIdx;
-            framePill.textContent = "Frame #" + (activeIdx + 1) + " / " + state.frameTimes.length + " (" + state.frameDurationSec + "s/f)";
-          } else if (!state.mediaType) {
-            const frameDurationMs = Math.max(0.01, state.frameDurationSec) * 1000;
-            const elapsed = now - lastFrameAdvanceTime;
-            if (elapsed >= frameDurationMs) {
-              lastFrameAdvanceTime = now - Math.min(elapsed, frameDurationMs);
-              renderDemoFrame(state.currentFrameIdx + 1);
-            }
-          }
-
-          previewRafId = requestAnimationFrame(tick);
-        }
-
-        previewRafId = requestAnimationFrame(tick);
-      }
-
-      function stopPreviewLoop() {
+      function stopLoop() {
         if (previewRafId !== null) {
           cancelAnimationFrame(previewRafId);
           previewRafId = null;
         }
       }
 
-      function preventRangeJumpToNameInput(rangeEl) {
-        rangeEl.addEventListener("pointerdown", () => {
-          state.isScrubbingSlider = true;
+      function startLoop() {
+        stopLoop();
+        syncMediaLayerVisibility();
+        if (!state.isPlaying || state.isExporting) return;
+
+        if (state.mediaType === "video") {
+          const vid = $("sourceVideo");
+          vid.loop = false;
+          const p = vid.play();
+          if (p && p.catch) p.catch(() => {});
+        }
+
+        lastDemoTick = performance.now();
+
+        function loop(now) {
+          if (!state.isPlaying || state.isExporting) return;
+
+          if (state.mediaType === "video" && state.frameTimes.length > 0) {
+            const vid = $("sourceVideo");
+            const startT = state.frameTimes[0];
+            const endT = Math.min(state.videoDuration, state.trimEnd);
+            if (vid.ended || vid.currentTime >= endT - 0.02) {
+              try { vid.currentTime = startT; } catch (_) {}
+              if (vid.paused) {
+                const p2 = vid.play();
+                if (p2 && p2.catch) p2.catch(() => {});
+              }
+            }
+            let idx = 0;
+            for (let i = 0; i < state.frameTimes.length; i++) {
+              if (vid.currentTime + 0.004 >= state.frameTimes[i]) idx = i;
+              else break;
+            }
+            state.currentFrameIdx = idx;
+            $("framePill").textContent = "Frame #" + (idx + 1) + " / " + state.frameTimes.length;
+          } else if (!state.mediaType) {
+            const stepMs = Math.max(50, state.frameDurationSec * 1000);
+            if (now - lastDemoTick >= stepMs) {
+              lastDemoTick = now;
+              renderDemo(state.currentFrameIdx + 1);
+            }
+          }
+
+          previewRafId = requestAnimationFrame(loop);
+        }
+
+        previewRafId = requestAnimationFrame(loop);
+      }
+
+      function goFrame(delta) {
+        state.isPlaying = false;
+        $("togglePlayBtn").textContent = "Tiếp tục nền";
+        stopLoop();
+        if (state.mediaType === "video") {
+          const vid = $("sourceVideo");
+          vid.pause();
+          buildFrameTimes();
+          const total = state.frameTimes.length || 1;
+          const next = (((state.currentFrameIdx + delta) % total) + total) % total;
+          state.currentFrameIdx = next;
+          try { vid.currentTime = state.frameTimes[next] || 0; } catch (_) {}
+          $("framePill").textContent = "Frame #" + (next + 1) + " / " + total;
+        } else if (!state.mediaType) {
+          renderDemo(state.currentFrameIdx + delta);
+        }
+      }
+
+      function renderMenu() {
+        const wrap = $("uiMenuList");
+        wrap.innerHTML = "";
+        BETMC_MENU_ITEMS.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "betmc-menu-btn";
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.classList.add("betmc-menu-icon");
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M7 5l11 7-11 7V5z");
+          svg.appendChild(path);
+          div.appendChild(svg);
+          const span = document.createElement("span");
+          span.textContent = item.label;
+          div.appendChild(span);
+          wrap.appendChild(div);
         });
-        const releaseScrub = () => {
-          state.isScrubbingSlider = false;
-          const scrollX = window.scrollX;
-          const scrollY = window.scrollY;
-          if (document.activeElement === rangeEl) rangeEl.blur();
-          if (document.activeElement === packNameInput) packNameInput.blur();
-          requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
-        };
-        rangeEl.addEventListener("pointerup", releaseScrub);
-        rangeEl.addEventListener("pointercancel", releaseScrub);
-        rangeEl.addEventListener("touchend", releaseScrub, { passive: true });
       }
 
-      [trimScrubRange, zoomRange, fpsRange].forEach(preventRangeJumpToNameInput);
+      async function loadZ1Extracted() {
+        if (typeof JSZip === "undefined") {
+          state.extractedZ1Files = new Map();
+          return;
+        }
+        for (const url of TEMPLATE_ZIP_CANDIDATES) {
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) continue;
+            const zip = await JSZip.loadAsync(await res.arrayBuffer());
+            const map = new Map();
+            for (const entry of Object.values(zip.files)) {
+              if (entry.dir) continue;
+              const p = entry.name.replace(/^\/+/, "");
+              if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
+              if (p === "betmc_background/betmc_background_static.png") continue;
+              map.set(p, new Uint8Array(await entry.async("uint8array")));
+            }
+            state.extractedZ1Files = map;
+            setStatus("Đã giải nén sẵn khung " + url + " (" + map.size + " tệp). Chọn video hoặc ảnh để bắt đầu.");
+            return;
+          } catch (_) {}
+        }
+        state.extractedZ1Files = new Map();
+      }
 
-      function activateVideoWhenReady() {
-        state.mediaWidth = sourceVideo.videoWidth || 1280;
-        state.mediaHeight = sourceVideo.videoHeight || 720;
-        state.videoDuration = Number.isFinite(sourceVideo.duration) && sourceVideo.duration > 0 ? sourceVideo.duration : 5;
+      // IndexedDB lịch sử
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === "undefined") return reject(new Error("no idb"));
+          if (dbInstance) return resolve(dbInstance);
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(DB_STORE)) {
+              req.result.createObjectStore(DB_STORE, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => { dbInstance = req.result; resolve(dbInstance); };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveHist(rec) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(rec);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getAllHist() {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const req = tx.objectStore(DB_STORE).getAll();
+          req.onsuccess = () => {
+            const list = Array.isArray(req.result) ? req.result : [];
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function delHist(ids) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          const st = tx.objectStore(DB_STORE);
+          ids.forEach((id) => st.delete(id));
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function getNextUiNum() {
+        let maxN = 0;
+        try {
+          const v = parseInt(localStorage.getItem(UI_COUNTER_KEY) || "0", 10);
+          if (Number.isFinite(v) && v > maxN) maxN = v;
+        } catch (_) {}
+        for (const it of state.historyItems) {
+          const m = String(it.fileName || "").match(/^ui(\d+)\.mcpack$/i);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (Number.isFinite(n) && n > maxN) maxN = n;
+          }
+        }
+        return maxN + 1;
+      }
+
+      function renderHistory() {
+        $("historyCountBadge").textContent = String(state.historyItems.length);
+        const list = $("historyList");
+        list.innerHTML = "";
+        if (!state.historyItems.length) {
+          list.innerHTML = '<div class="hint">Chưa có tệp .mcpack nào trong lịch sử.</div>';
+          return;
+        }
+        state.historyItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "history-card" + (state.selectedIdsForDelete.has(item.id) ? " selected" : "");
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "history-thumb-wrap";
+          if (state.deleteSelectMode) {
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "history-checkbox";
+            cb.checked = state.selectedIdsForDelete.has(item.id);
+            cb.addEventListener("change", () => {
+              if (cb.checked) state.selectedIdsForDelete.add(item.id);
+              else state.selectedIdsForDelete.delete(item.id);
+              renderHistory();
+            });
+            thumbWrap.appendChild(cb);
+          }
+          const img = document.createElement("img");
+          img.className = "history-thumb";
+          if (item.previewBlob) img.src = URL.createObjectURL(item.previewBlob);
+          thumbWrap.appendChild(img);
+          card.appendChild(thumbWrap);
+
+          const body = document.createElement("div");
+          body.className = "history-body";
+          const t = document.createElement("div");
+          t.className = "history-title";
+          t.textContent = item.fileName;
+          const m = document.createElement("div");
+          m.className = "history-meta";
+          m.textContent = item.frameCount + " frame • " + Math.max(1, Math.round((item.sizeBytes || 0) / 1024)) + " KB";
+          const acts = document.createElement("div");
+          acts.className = "history-actions";
+
+          const btnView = document.createElement("button");
+          btnView.className = "btn btn-secondary";
+          btnView.type = "button";
+          btnView.textContent = "Xem";
+          btnView.addEventListener("click", () => {
+            state.activeModalItemId = item.id;
+            $("modalTitle").textContent = item.fileName;
+            $("modalPreviewImg").src = item.previewBlob ? URL.createObjectURL(item.previewBlob) : "";
+            $("modalMeta").textContent = item.frameCount + " frame • UUID: " + item.headerUuid;
+            $("modalFileList").textContent = "Tệp chính: manifest.json, betmc_ui/betmc_common/betmc_bg_common.json, betmc_background/betmc_background_frame/betmc_img_1_frame.png ... (" + item.frameCount + " frame)";
+            $("historyModal").classList.add("open");
+          });
+
+          const btnDl = document.createElement("button");
+          btnDl.className = "btn btn-secondary";
+          btnDl.type = "button";
+          btnDl.textContent = "Tải lại";
+          btnDl.addEventListener("click", () => downloadBlob(item.mcpackBlob, item.fileName));
+
+          acts.appendChild(btnView);
+          acts.appendChild(btnDl);
+          body.appendChild(t);
+          body.appendChild(m);
+          body.appendChild(acts);
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+      }
+
+      async function refreshHistory() {
+        try {
+          state.historyItems = await getAllHist();
+        } catch (_) {
+          state.historyItems = [];
+        }
+        const cur = ($("packNameInput").value || "").trim();
+        if (!cur || /^ui\d+$/i.test(cur)) {
+          $("packNameInput").value = "ui" + getNextUiNum();
+        }
+        renderHistory();
+      }
+
+      function downloadBlob(blob, name) {
+        if (!blob) return;
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = u;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 3000);
+      }
+
+      // Gắn sự kiện các nút chính
+      $("tabBuilderBtn").addEventListener("click", () => {
+        $("tabBuilderBtn").classList.add("active");
+        $("tabHistoryBtn").classList.remove("active");
+        $("builderView").style.display = "grid";
+        $("historyView").style.display = "none";
+        computeCoverScale();
+        applyMediaTransform();
+        if (state.isPlaying && !state.isExporting) startLoop();
+      });
+
+      $("tabHistoryBtn").addEventListener("click", async () => {
+        $("tabHistoryBtn").classList.add("active");
+        $("tabBuilderBtn").classList.remove("active");
+        $("builderView").style.display = "none";
+        $("historyView").style.display = "block";
+        stopLoop();
+        $("sourceVideo").pause();
+        await refreshHistory();
+      });
+
+      $("prevFrameBtn").addEventListener("click", () => goFrame(-1));
+      $("nextFrameBtn").addEventListener("click", () => goFrame(1));
+
+      $("togglePlayBtn").addEventListener("click", () => {
+        state.isPlaying = !state.isPlaying;
+        $("togglePlayBtn").textContent = state.isPlaying ? "Tạm dừng nền" : "Tiếp tục nền";
+        if (state.isPlaying) startLoop();
+        else {
+          stopLoop();
+          if (state.mediaType === "video") $("sourceVideo").pause();
+        }
+      });
+
+      $("autoFitBtn").addEventListener("click", () => {
+        state.zoomPercent = 100;
+        state.panX = 0;
+        state.panY = 0;
+        $("zoomRange").value = 100;
+        computeCoverScale();
+        applyMediaTransform();
+      });
+
+      $("zoomRange").addEventListener("input", () => {
+        state.zoomPercent = parseInt($("zoomRange").value, 10) || 100;
+        applyMediaTransform();
+      });
+
+      $("fpsRange").addEventListener("input", () => {
+        state.fps = parseInt($("fpsRange").value, 10) || 12;
+        state.frameDurationSec = Number((1 / state.fps).toFixed(4));
+        buildFrameTimes();
+        updateLabels();
+      });
+
+      $("frameDurationInput").addEventListener("change", () => {
+        const v = parseFloat($("frameDurationInput").value);
+        state.frameDurationSec = Number((Number.isFinite(v) && v > 0 ? v : 1 / state.fps).toFixed(4));
+        updateLabels();
+      });
+
+      $("syncDurationByFpsBtn").addEventListener("click", () => {
+        state.frameDurationSec = Number((1 / state.fps).toFixed(4));
+        updateLabels();
+      });
+
+      $("fullVideoBtn").addEventListener("click", () => {
+        if (state.mediaType !== "video") return;
         state.trimStart = 0;
-        state.trimEnd = state.videoDuration;
-        state.isPlaying = true;
-        togglePlayBtn.textContent = "Tạm dừng nền";
+        state.trimEnd = Number(state.videoDuration.toFixed(2));
+        $("trimStartInput").value = state.trimStart;
+        $("trimEndInput").value = state.trimEnd;
+        $("trimScrubRange").value = state.trimStart;
+        buildFrameTimes();
+        updateLabels();
+      });
 
-        totalVideoDurLabel.textContent = state.videoDuration.toFixed(1) + "s";
-        trimStartInput.max = state.videoDuration.toFixed(2);
-        trimEndInput.max = state.videoDuration.toFixed(2);
-        trimStartInput.value = state.trimStart;
-        trimEndInput.value = state.trimEnd;
-        trimScrubRange.max = Math.max(0, state.videoDuration - 0.05).toFixed(2);
-        trimScrubRange.value = state.trimStart;
+      $("trimStartInput").addEventListener("change", () => {
+        const s = Math.max(0, parseFloat($("trimStartInput").value) || 0);
+        const e = Math.min(state.videoDuration, Math.max(s + 0.05, parseFloat($("trimEndInput").value) || state.trimEnd));
+        state.trimStart = Number(s.toFixed(2));
+        state.trimEnd = Number(e.toFixed(2));
+        buildFrameTimes();
+        updateLabels();
+      });
 
-        trimSection.style.display = "block";
-        ensureStageVisibility();
+      $("trimEndInput").addEventListener("change", () => {
+        const s = Math.max(0, parseFloat($("trimStartInput").value) || 0);
+        const e = Math.min(state.videoDuration, Math.max(s + 0.05, parseFloat($("trimEndInput").value) || state.trimEnd));
+        state.trimStart = Number(s.toFixed(2));
+        state.trimEnd = Number(e.toFixed(2));
+        buildFrameTimes();
+        updateLabels();
+      });
 
-        computeAutoCoverScale();
-        applyTransformToLayer();
-        buildFrameTimeline();
-        updateEstimates();
-        showFrameByIndex(0, true);
-        exportBtn.disabled = false;
-        statusBox.textContent = "Đã tải video (" + state.mediaWidth + "x" + state.mediaHeight + ", " + state.videoDuration.toFixed(1) + "s). Chọn đoạn video & thời lượng frame rồi xuất file.";
-        startPreviewLoop();
-      }
+      $("trimScrubRange").addEventListener("input", () => {
+        const span = Math.max(0.1, state.trimEnd - state.trimStart);
+        let s = parseFloat($("trimScrubRange").value) || 0;
+        let e = s + span;
+        if (e > state.videoDuration) {
+          e = state.videoDuration;
+          s = Math.max(0, e - span);
+        }
+        state.trimStart = Number(s.toFixed(2));
+        state.trimEnd = Number(e.toFixed(2));
+        $("trimStartInput").value = state.trimStart;
+        $("trimEndInput").value = state.trimEnd;
+        buildFrameTimes();
+        updateLabels();
+      });
 
-      mediaInput.addEventListener("change", (e) => {
+      // Kéo pan trên khung xem trước
+      $("previewFrame").addEventListener("pointerdown", (e) => {
+        state.isDragging = true;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragOriginPanX = state.panX;
+        state.dragOriginPanY = state.panY;
+        $("previewFrame").setPointerCapture(e.pointerId);
+      });
+      $("previewFrame").addEventListener("pointermove", (e) => {
+        if (!state.isDragging) return;
+        state.panX = state.dragOriginPanX + (e.clientX - state.dragStartX);
+        state.panY = state.dragOriginPanY + (e.clientY - state.dragStartY);
+        applyMediaTransform();
+      });
+      const endPan = (e) => {
+        state.isDragging = false;
+        if (e && $("previewFrame").hasPointerCapture(e.pointerId)) {
+          $("previewFrame").releasePointerCapture(e.pointerId);
+        }
+      };
+      $("previewFrame").addEventListener("pointerup", endPan);
+      $("previewFrame").addEventListener("pointercancel", endPan);
+
+      // Chọn video / ảnh
+      $("mediaInput").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
@@ -1678,372 +1383,177 @@
           URL.revokeObjectURL(state.activeObjectUrl);
           state.activeObjectUrl = null;
         }
-
         const url = URL.createObjectURL(file);
         state.activeObjectUrl = url;
         state.panX = 0;
         state.panY = 0;
         state.zoomPercent = 100;
-        state.currentFrameIdx = 0;
-        zoomRange.value = 100;
+        $("zoomRange").value = 100;
+        stopLoop();
 
-        stopPreviewLoop();
-        sourceVideo.pause();
+        const vid = $("sourceVideo");
+        const img = $("sourceImage");
+        vid.pause();
 
-        const isVideoFile =
-          (file.type && file.type.startsWith("video/")) ||
-          /\.(mp4|webm|mov|m4v|ogg|ogv|mkv)$/i.test(file.name);
+        const isVideo = (file.type && file.type.startsWith("video/")) || /\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name);
 
-        if (isVideoFile) {
+        if (isVideo) {
           state.mediaType = "video";
-          ensureStageVisibility();
-          sourceVideo.muted = true;
-          sourceVideo.playsInline = true;
-          sourceVideo.preload = "auto";
-
-          let initialized = false;
-          const onVideoReady = () => {
-            if (initialized) return;
-            if (sourceVideo.videoWidth > 0 && sourceVideo.videoHeight > 0) {
-              initialized = true;
-              activateVideoWhenReady();
+          syncMediaLayerVisibility();
+          let readyOnce = false;
+          const onReady = () => {
+            if (readyOnce) return;
+            if (vid.videoWidth > 0 && vid.videoHeight > 0) {
+              readyOnce = true;
+              state.mediaWidth = vid.videoWidth;
+              state.mediaHeight = vid.videoHeight;
+              state.videoDuration = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 5;
+              state.trimStart = 0;
+              state.trimEnd = state.videoDuration;
+              state.isPlaying = true;
+              $("togglePlayBtn").textContent = "Tạm dừng nền";
+              $("trimSection").style.display = "block";
+              $("totalVideoDurLabel").textContent = state.videoDuration.toFixed(1) + "s";
+              $("trimStartInput").value = state.trimStart;
+              $("trimEndInput").value = state.trimEnd;
+              $("trimScrubRange").max = Math.max(0, state.videoDuration - 0.05).toFixed(2);
+              $("trimScrubRange").value = state.trimStart;
+              computeCoverScale();
+              applyMediaTransform();
+              buildFrameTimes();
+              updateLabels();
+              setStatus("Đã nạp video (" + state.mediaWidth + "x" + state.mediaHeight + ", " + state.videoDuration.toFixed(1) + "s). Sẵn sàng xuất.");
+              startLoop();
             }
           };
-
-          sourceVideo.onloadedmetadata = onVideoReady;
-          sourceVideo.onloadeddata = onVideoReady;
-          sourceVideo.oncanplay = onVideoReady;
-          sourceVideo.onerror = () => {
-            if (initialized) return;
+          vid.onloadedmetadata = onReady;
+          vid.onloadeddata = onReady;
+          vid.oncanplay = onReady;
+          vid.onerror = () => {
             state.mediaType = null;
-            ensureStageVisibility();
-            renderDemoFrame(0);
-            statusBox.textContent = "Không thể đọc video này trên trình duyệt. Hãy thử file MP4 (H.264) hoặc WebM.";
+            renderDemo(0);
+            setStatus("Không đọc được video này trên trình duyệt. Hãy thử file MP4 khác.");
           };
-
-          sourceVideo.src = url;
-          sourceVideo.load();
+          vid.src = url;
+          vid.load();
         } else {
           state.mediaType = "image";
-          sourceVideo.removeAttribute("src");
-          trimSection.style.display = "none";
-          ensureStageVisibility();
-
-          sourceImage.onload = () => {
-            state.mediaWidth = sourceImage.naturalWidth || 1280;
-            state.mediaHeight = sourceImage.naturalHeight || 720;
-            computeAutoCoverScale();
-            applyTransformToLayer();
-            buildFrameTimeline();
-            updateEstimates();
-            showFrameByIndex(0, false);
-            exportBtn.disabled = false;
-            statusBox.textContent = "Đã tải ảnh nền (" + state.mediaWidth + "x" + state.mediaHeight + "). Sẵn sàng xuất file.";
-            startPreviewLoop();
+          $("trimSection").style.display = "none";
+          syncMediaLayerVisibility();
+          img.onload = () => {
+            state.mediaWidth = img.naturalWidth || 1280;
+            state.mediaHeight = img.naturalHeight || 720;
+            computeCoverScale();
+            applyMediaTransform();
+            buildFrameTimes();
+            updateLabels();
+            setStatus("Đã nạp ảnh (" + state.mediaWidth + "x" + state.mediaHeight + "). Sẵn sàng xuất.");
           };
-          sourceImage.onerror = () => {
-            state.mediaType = null;
-            ensureStageVisibility();
-            renderDemoFrame(0);
-            statusBox.textContent = "Không thể đọc ảnh này. Vui lòng thử lại với ảnh PNG/JPG/WebP.";
-          };
-          sourceImage.src = url;
+          img.src = url;
         }
       });
 
-      previewFrame.addEventListener("pointerdown", (e) => {
-        state.isDragging = true;
-        state.dragStartX = e.clientX;
-        state.dragStartY = e.clientY;
-        state.dragOriginPanX = state.panX;
-        state.dragOriginPanY = state.panY;
-        previewFrame.setPointerCapture(e.pointerId);
+      // Modal & lịch sử xóa
+      $("closeModalBtn").addEventListener("click", () => $("historyModal").classList.remove("open"));
+      $("modalDownloadBtn").addEventListener("click", () => {
+        const it = state.historyItems.find((x) => x.id === state.activeModalItemId);
+        if (it) downloadBlob(it.mcpackBlob, it.fileName);
+      });
+      $("deleteModeBtn").addEventListener("click", () => {
+        state.deleteSelectMode = true;
+        state.selectedIdsForDelete.clear();
+        $("deleteModeBtn").style.display = "none";
+        $("selectAllDeleteBtn").style.display = "inline-block";
+        $("confirmDeleteBtn").style.display = "inline-block";
+        $("cancelDeleteBtn").style.display = "inline-block";
+        $("selectedDeleteCount").textContent = "0";
+        $("confirmDeleteBtn").disabled = true;
+        renderHistory();
+      });
+      $("cancelDeleteBtn").addEventListener("click", () => {
+        state.deleteSelectMode = false;
+        state.selectedIdsForDelete.clear();
+        $("deleteModeBtn").style.display = "inline-block";
+        $("selectAllDeleteBtn").style.display = "none";
+        $("confirmDeleteBtn").style.display = "none";
+        $("cancelDeleteBtn").style.display = "none";
+        renderHistory();
+      });
+      $("selectAllDeleteBtn").addEventListener("click", () => {
+        if (state.selectedIdsForDelete.size === state.historyItems.length) state.selectedIdsForDelete.clear();
+        else state.selectedIdsForDelete = new Set(state.historyItems.map((x) => x.id));
+        $("selectedDeleteCount").textContent = String(state.selectedIdsForDelete.size);
+        $("confirmDeleteBtn").disabled = state.selectedIdsForDelete.size === 0;
+        renderHistory();
+      });
+      $("confirmDeleteBtn").addEventListener("click", async () => {
+        const ids = Array.from(state.selectedIdsForDelete);
+        if (!ids.length) return;
+        await delHist(ids);
+        state.deleteSelectMode = false;
+        state.selectedIdsForDelete.clear();
+        $("deleteModeBtn").style.display = "inline-block";
+        $("selectAllDeleteBtn").style.display = "none";
+        $("confirmDeleteBtn").style.display = "none";
+        $("cancelDeleteBtn").style.display = "none";
+        await refreshHistory();
       });
 
-      previewFrame.addEventListener("pointermove", (e) => {
-        if (!state.isDragging) return;
-        state.panX = state.dragOriginPanX + (e.clientX - state.dragStartX);
-        state.panY = state.dragOriginPanY + (e.clientY - state.dragStartY);
-        applyTransformToLayer();
-      });
-
-      function stopDrag(e) {
-        if (!state.isDragging) return;
-        state.isDragging = false;
-        if (e && previewFrame.hasPointerCapture(e.pointerId)) {
-          previewFrame.releasePointerCapture(e.pointerId);
-        }
-      }
-
-      previewFrame.addEventListener("pointerup", stopDrag);
-      previewFrame.addEventListener("pointercancel", stopDrag);
-
-      prevFrameBtn.addEventListener("click", () => stepSingleFrame(-1));
-      nextFrameBtn.addEventListener("click", () => stepSingleFrame(1));
-
-      zoomRange.addEventListener("input", () => {
-        state.zoomPercent = parseInt(zoomRange.value, 10);
-        applyTransformToLayer();
-      });
-
-      autoFitBtn.addEventListener("click", () => {
-        state.zoomPercent = 100;
-        state.panX = 0;
-        state.panY = 0;
-        zoomRange.value = 100;
-        computeAutoCoverScale();
-        applyTransformToLayer();
-      });
-
-      togglePlayBtn.addEventListener("click", () => {
-        state.isPlaying = !state.isPlaying;
-        togglePlayBtn.textContent = state.isPlaying ? "Tạm dừng nền" : "Tiếp tục nền";
-        ensureStageVisibility();
-        if (state.isPlaying) {
-          startPreviewLoop();
-        } else {
-          stopPreviewLoop();
-          if (state.mediaType === "video") sourceVideo.pause();
-        }
-      });
-
-      trimStartInput.addEventListener("input", () => {
-        const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
-        const e = Math.min(state.videoDuration, Math.max(s + 0.05, parseFloat(trimEndInput.value) || state.trimEnd));
-        updateTrimLabelsOnly(s, e);
-      });
-      trimEndInput.addEventListener("input", () => {
-        const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
-        const e = Math.min(state.videoDuration, Math.max(s + 0.05, parseFloat(trimEndInput.value) || state.trimEnd));
-        updateTrimLabelsOnly(s, e);
-      });
-
-      trimStartInput.addEventListener("change", () => commitTrimValues(true));
-      trimEndInput.addEventListener("change", () => commitTrimValues(true));
-
-      fullVideoBtn.addEventListener("click", () => {
-        if (state.mediaType !== "video") return;
-        state.trimStart = 0;
-        state.trimEnd = Number(state.videoDuration.toFixed(2));
-        trimStartInput.value = state.trimStart;
-        trimEndInput.value = state.trimEnd;
-        trimScrubRange.value = state.trimStart;
-        buildFrameTimeline();
-        updateEstimates();
-        showFrameByIndex(0, true);
-      });
-
-      trimScrubRange.addEventListener("input", () => {
-        const startVal = parseFloat(trimScrubRange.value) || 0;
-        const span = Math.max(0.1, state.trimEnd - state.trimStart);
-        let nextStart = startVal;
-        let nextEnd = nextStart + span;
-        if (nextEnd > state.videoDuration) {
-          nextEnd = state.videoDuration;
-          nextStart = Math.max(0, nextEnd - span);
-        }
-        state.trimStart = Number(nextStart.toFixed(2));
-        state.trimEnd = Number(nextEnd.toFixed(2));
-        trimStartInput.value = state.trimStart;
-        trimEndInput.value = state.trimEnd;
-        updateTrimLabelsOnly(state.trimStart, state.trimEnd);
-        buildFrameTimeline();
-        showFrameByIndex(0, true);
-      });
-
-      fpsRange.addEventListener("input", () => {
-        state.fps = parseInt(fpsRange.value, 10);
-        state.frameDurationSec = Number((1 / state.fps).toFixed(4));
-        buildFrameTimeline();
-        updateEstimates();
-        showFrameByIndex(state.currentFrameIdx, false);
-      });
-
-      frameDurationInput.addEventListener("change", () => {
-        let val = parseFloat(frameDurationInput.value);
-        if (Number.isNaN(val) || val <= 0) val = 1 / state.fps;
-        val = Math.max(0.01, Math.min(5, val));
-        state.frameDurationSec = Number(val.toFixed(4));
-        updateEstimates();
-        showFrameByIndex(state.currentFrameIdx, false);
-      });
-
-      syncDurationByFpsBtn.addEventListener("click", () => {
-        state.frameDurationSec = Number((1 / state.fps).toFixed(4));
-        updateEstimates();
-        showFrameByIndex(state.currentFrameIdx, false);
-      });
-
-      window.addEventListener("resize", () => {
-        ensureStageVisibility();
-        computeAutoCoverScale();
-        applyTransformToLayer();
-      });
-
-      function drawCroppedFrameToCanvas(ctx, outW, outH) {
-        const frameRect = previewFrame.getBoundingClientRect();
-        const fw = Math.max(1, frameRect.width || outW);
-        const fh = Math.max(1, frameRect.height || outH);
-        const ratioToExport = outW / fw;
-
-        ctx.clearRect(0, 0, outW, outH);
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(0, 0, outW, outH);
-
-        const totalScale = state.autoCoverScale * (state.zoomPercent / 100);
-        const centerX = (fw / 2 + state.panX) * ratioToExport;
-        const centerY = (fh / 2 + state.panY) * ratioToExport;
-        const drawW = state.mediaWidth * totalScale * ratioToExport;
-        const drawH = state.mediaHeight * totalScale * ratioToExport;
-
-        const sourceEl = state.mediaType === "video" ? sourceVideo : sourceImage;
-        ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
-      }
-
-      function isCanvasMostlyBlack(ctx) {
-        try {
-          const sampleSize = 16;
-          const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
-          let sum = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            sum += data[i] + data[i + 1] + data[i + 2];
-          }
-          return sum === 0;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function canvasToPngBytes(canvas) {
-        const dataUrl = canvas.toDataURL("image/png");
-        if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,")) {
-          throw new Error("Không tạo được dữ liệu ảnh PNG hợp lệ.");
-        }
-        const base64 = dataUrl.slice("data:image/png;base64,".length);
-        const binaryStr = atob(base64);
-        const len = binaryStr.length;
-        const bytes = new Uint8Array(len);
-        for (let i = 0; i < len; i++) {
-          bytes[i] = binaryStr.charCodeAt(i);
-        }
-        if (len < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) {
-          throw new Error("Dữ liệu xuất ra không đúng chuẩn file PNG.");
-        }
-        return bytes;
-      }
-
-      function waitNextVideoFrameOrTick(timeoutMs) {
-        return new Promise((resolve) => {
-          let settled = false;
-          const finish = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            resolve();
-          };
-          const timer = setTimeout(finish, timeoutMs || 140);
-
-          if (typeof sourceVideo.requestVideoFrameCallback === "function") {
-            try {
-              sourceVideo.requestVideoFrameCallback(() => finish());
-              return;
-            } catch (_) {}
-          }
-          requestAnimationFrame(() => setTimeout(finish, 40));
+      function uuid() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
         });
       }
 
-      function seekToTimeExact(timeSec) {
+      function drawToCanvas(ctx, w, h) {
+        const frame = $("previewFrame");
+        const fw = Math.max(1, frame.clientWidth || w);
+        const fh = Math.max(1, frame.clientHeight || h);
+        const ratio = w / fw;
+        ctx.fillStyle = "#090c12";
+        ctx.fillRect(0, 0, w, h);
+        const scale = state.autoCoverScale * (state.zoomPercent / 100);
+        const cx = (fw / 2 + state.panX) * ratio;
+        const cy = (fh / 2 + state.panY) * ratio;
+        const dw = state.mediaWidth * scale * ratio;
+        const dh = state.mediaHeight * scale * ratio;
+        const src = state.mediaType === "video" ? $("sourceVideo") : $("sourceImage");
+        ctx.drawImage(src, cx - dw / 2, cy - dh / 2, dw, dh);
+      }
+
+      function canvasPngBytes(canvas) {
+        const b64 = canvas.toDataURL("image/png").split(",")[1];
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function seekExact(vid, t) {
         return new Promise((resolve) => {
-          const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
+          const target = Math.min(Math.max(0, t), Math.max(0, state.videoDuration - 0.002));
           let done = false;
-          const finish = async () => {
+          const finish = () => {
             if (done) return;
             done = true;
-            clearTimeout(timer);
-            sourceVideo.removeEventListener("seeked", finish);
-            await waitNextVideoFrameOrTick(140);
-            resolve();
+            clearTimeout(tm);
+            vid.removeEventListener("seeked", finish);
+            setTimeout(resolve, 90);
           };
-          const timer = setTimeout(finish, 1800);
-          sourceVideo.addEventListener("seeked", finish, { once: true });
+          const tm = setTimeout(finish, 1500);
+          vid.addEventListener("seeked", finish, { once: true });
           try {
-            sourceVideo.currentTime = clamped;
-            if (Math.abs(sourceVideo.currentTime - clamped) < 0.002 && sourceVideo.readyState >= 2) {
-              finish();
-            }
+            vid.currentTime = target;
+            if (Math.abs(vid.currentTime - target) < 0.005 && vid.readyState >= 2) finish();
           } catch (_) {
             finish();
           }
         });
       }
 
-      async function extractFramesIntoFolderMap(folderMap, canvas, ctx, outW, outH) {
-        if (state.mediaType === "image") {
-          drawCroppedFrameToCanvas(ctx, outW, outH);
-          const png1 = canvasToPngBytes(canvas);
-          folderMap.set("betmc_background/betmc_background_frame/betmc_img_1_frame.png", png1);
-          folderMap.set("betmc_background/betmc_background_static.png", new Uint8Array(png1));
-          progressFill.style.width = "70%";
-          return [png1];
-        }
-
-        buildFrameTimeline();
-        const times = state.frameTimes;
-        const totalFrames = times.length;
-        const capturedList = [];
-
-        sourceVideo.pause();
-        sourceVideo.muted = true;
-
-        for (let i = 0; i < totalFrames; i++) {
-          const frameOrder = i + 1;
-          await seekToTimeExact(times[i]);
-          drawCroppedFrameToCanvas(ctx, outW, outH);
-
-          if (isCanvasMostlyBlack(ctx)) {
-            await waitNextVideoFrameOrTick(200);
-            drawCroppedFrameToCanvas(ctx, outW, outH);
-          }
-
-          const pngBytes = canvasToPngBytes(canvas);
-          capturedList.push(pngBytes);
-
-          folderMap.set(
-            "betmc_background/betmc_background_frame/betmc_img_" + frameOrder + "_frame.png",
-            pngBytes
-          );
-          if (frameOrder === 1) {
-            folderMap.set("betmc_background/betmc_background_static.png", new Uint8Array(pngBytes));
-          }
-
-          const pct = Math.round((frameOrder / totalFrames) * 80);
-          progressFill.style.width = pct + "%";
-          statusBox.textContent = "Đang cắt frame #" + frameOrder + "/" + totalFrames + " (" + times[i].toFixed(2) + "s) và xếp vào khung z1...";
-        }
-
-        return capturedList;
-      }
-
-      function uuidV4() {
-        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-          const r = (Math.random() * 16) | 0;
-          const v = c === "x" ? r : (r & 0x3) | 0x8;
-          return v.toString(16);
-        });
-      }
-
-      function stripJsonComments(text) {
-        return text.replace(/^\s*\/\/.*$/gm, "");
-      }
-
-      const textDecoder = new TextDecoder("utf-8");
-      const textEncoder = new TextEncoder();
-
-      function buildBetmcBgCommonJson(frameCount) {
-        const safeCount = Math.max(1, frameCount);
-        const controls = [];
-        const rootObj = {
+      function buildBgCommon(count) {
+        const obj = {
           namespace: "betmc_background",
           betmc_setting_static_background: {
             "@betmc_common.betmc_setting_scr_background": {
@@ -2068,105 +1578,218 @@
             to: "$betmc_animation_bg_offset"
           }
         };
-
-        for (let i = 1; i <= safeCount; i++) {
-          const key = String(i).padStart(2, "0");
-          rootObj["betmc_frame_img_" + i] = {
+        const controls = [];
+        for (let i = 1; i <= count; i++) {
+          obj["betmc_frame_img_" + i] = {
             type: "image",
             size: ["100%", "100%"],
             texture: "betmc_background/betmc_background_frame/betmc_img_" + i + "_frame"
           };
-          controls.push({
-            ["img_" + key + "@betmc_background.betmc_frame_img_" + i]: {}
-          });
+          controls.push({ ["img_" + String(i).padStart(2, "0") + "@betmc_background.betmc_frame_img_" + i]: {} });
         }
-
-        rootObj.betmc_frame_image_base = {
-          type: "panel",
-          size: ["100%", "100%"],
-          clips_children: true
-        };
-
-        rootObj.betmc_animation_background_frame = {
+        obj.betmc_frame_image_base = { type: "panel", size: ["100%", "100%"], clips_children: true };
+        obj.betmc_animation_background_frame = {
           type: "stack_panel",
           orientation: "vertical",
-          size: ["100%", (safeCount * 100) + "%"],
+          size: ["100%", (count * 100) + "%"],
           anchor_from: "top_left",
           anchor_to: "top_left",
           clips_children: true,
           offset: "@betmc_background.animation_frame_000",
           controls
         };
-
         const pad3 = (n) => String(n).padStart(3, "0");
-        for (let idx = 0; idx < safeCount; idx++) {
-          const curName = "animation_frame_" + pad3(idx) + "@betmc_background.betmc_animation_bg_anim";
-          const nextIdx = idx + 1 < safeCount ? idx + 1 : 0;
-          rootObj[curName] = {
+        for (let idx = 0; idx < count; idx++) {
+          const nextIdx = idx + 1 < count ? idx + 1 : 0;
+          obj["animation_frame_" + pad3(idx) + "@betmc_background.betmc_animation_bg_anim"] = {
             $betmc_animation_bg_offset: [0, (-(idx * 100)) + "%"],
             next: "@betmc_background.animation_frame_" + pad3(nextIdx)
           };
         }
-
-        return textEncoder.encode(JSON.stringify(rootObj, null, 2));
+        return JSON.stringify(obj, null, 2);
       }
 
-      function syncMetadataInExtractedFolder(folderMap, frameCount, frameDurationSec, packTitle) {
-        const headerUuid = uuidV4();
-        const moduleUuid = uuidV4();
-        const durVal = Number(Math.max(0.01, frameDurationSec).toFixed(4));
+      $("exportBtn").addEventListener("click", async () => {
+        if (!state.mediaType) {
+          setStatus("Hãy chọn video hoặc ảnh trước khi bấm Xuất file.");
+          return;
+        }
+        if (state.isExporting) return;
+        if (typeof JSZip === "undefined") {
+          setStatus("Thiếu thư viện JSZip. Kiểm tra kết nối mạng rồi tải lại trang.");
+          return;
+        }
 
-        let manifestObj = null;
-        if (folderMap.has("manifest.json")) {
-          try {
-            const rawManifest = textDecoder.decode(folderMap.get("manifest.json"));
-            manifestObj = JSON.parse(stripJsonComments(rawManifest));
-          } catch (_) {
-            manifestObj = null;
+        state.isExporting = true;
+        $("exportedResultWrap").classList.remove("show");
+        state.pendingExportItem = null;
+        stopLoop();
+        const vid = $("sourceVideo");
+        vid.pause();
+
+        $("progressWrap").style.display = "block";
+        $("progressFill").style.width = "5%";
+        setStatus("Đang dùng khung z1 đã giải nén và cắt từng frame...");
+
+        try {
+          if (!state.extractedZ1Files) await loadZ1Extracted();
+
+          // Bản sao thư mục z1 đã giải nén
+          const folder = new Map();
+          if (state.extractedZ1Files) {
+            for (const [k, v] of state.extractedZ1Files.entries()) {
+              folder.set(k, new Uint8Array(v));
+            }
           }
-        }
 
-        if (!manifestObj || typeof manifestObj !== "object") {
-          manifestObj = {
-            format_version: 2,
-            header: {},
-            modules: [{ type: "resources", version: [0, 0, 1] }]
-          };
-        }
+          const canvas = document.createElement("canvas");
+          canvas.width = 1280;
+          canvas.height = 720;
+          const ctx = canvas.getContext("2d");
 
-        manifestObj.header = manifestObj.header || {};
-        manifestObj.header.name = packTitle;
-        manifestObj.header.description = packTitle + " (" + durVal + "s/frame)";
-        manifestObj.header.uuid = headerUuid;
-        if (!Array.isArray(manifestObj.header.version)) manifestObj.header.version = [0, 0, 1];
-        if (!Array.isArray(manifestObj.header.min_engine_version)) manifestObj.header.min_engine_version = [1, 17, 0];
-
-        if (!Array.isArray(manifestObj.modules) || manifestObj.modules.length === 0) {
-          manifestObj.modules = [{ type: "resources", version: [0, 0, 1] }];
-        }
-        manifestObj.modules[0].uuid = moduleUuid;
-        manifestObj.modules[0].description = packTitle;
-        if (!Array.isArray(manifestObj.modules[0].version)) manifestObj.modules[0].version = [0, 0, 1];
-
-        folderMap.set("manifest.json", textEncoder.encode(JSON.stringify(manifestObj, null, 2)));
-
-        let cfgText = null;
-        if (folderMap.has("betmc_config/config.json")) {
-          try {
-            cfgText = textDecoder.decode(folderMap.get("betmc_config/config.json"));
-          } catch (_) {
-            cfgText = null;
-          }
-        }
-
-        if (cfgText) {
-          if (/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/.test(cfgText)) {
-            cfgText = cfgText.replace(/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/, "$1" + durVal);
+          const frames = [];
+          if (state.mediaType === "image") {
+            drawToCanvas(ctx, 1280, 720);
+            const b = canvasPngBytes(canvas);
+            frames.push(b);
+            folder.set("betmc_background/betmc_background_frame/betmc_img_1_frame.png", b);
+            folder.set("betmc_background/betmc_background_static.png", b);
           } else {
-            try {
-              const parsedCfg = JSON.parse(stripJsonComments(cfgText));
-              parsedCfg.betmc_main_config = parsedCfg.betmc_main_config || {};
-              parsedCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
-              cfgText = JSON.stringify(parsedCfg, null, 2);
-            } catch (_) {
-              const fallbackCfg =
+            buildFrameTimes();
+            const times = state.frameTimes;
+            for (let i = 0; i < times.length; i++) {
+              const ord = i + 1;
+              await seekExact(vid, times[i]);
+              drawToCanvas(ctx, 1280, 720);
+              const b = canvasPngBytes(canvas);
+              frames.push(b);
+              folder.set("betmc_background/betmc_background_frame/betmc_img_" + ord + "_frame.png", b);
+              if (ord === 1) folder.set("betmc_background/betmc_background_static.png", b);
+              $("progressFill").style.width = Math.round((ord / times.length) * 80) + "%";
+              setStatus("Đang cắt frame #" + ord + "/" + times.length + " và xếp vào khung z1...");
+            }
+          }
+
+          const nextNum = getNextUiNum();
+          const rawTitle = ($("packNameInput").value || "").trim();
+          const isAutoName = !rawTitle || /^ui\d+$/i.test(rawTitle);
+          const packTitle = isAutoName ? ("ui" + nextNum) : rawTitle;
+          const headerUuid = uuid();
+          const moduleUuid = uuid();
+          const enc = new TextEncoder();
+
+          folder.set("manifest.json", enc.encode(JSON.stringify({
+            format_version: 2,
+            header: {
+              name: packTitle,
+              description: packTitle + " (" + state.frameDurationSec + "s/frame)",
+              uuid: headerUuid,
+              version: [0, 0, 1],
+              min_engine_version: [1, 17, 0]
+            },
+            modules: [{
+              type: "resources",
+              uuid: moduleUuid,
+              version: [0, 0, 1],
+              description: packTitle
+            }]
+          }, null, 2)));
+
+          folder.set("betmc_config/config.json", enc.encode(JSON.stringify({
+            namespace: "betmc_config",
+            betmc_main_config: {
+              "$betmc_frame_duration|default": state.frameDurationSec
+            }
+          }, null, 2)));
+
+          folder.set("betmc_ui/betmc_common/betmc_bg_common.json", enc.encode(buildBgCommon(frames.length)));
+
+          const texList = [];
+          for (let i = 1; i <= frames.length; i++) {
+            texList.push("betmc_background/betmc_background_frame/betmc_img_" + i + "_frame");
+          }
+          folder.set("textures/textures_list.json", enc.encode(JSON.stringify(texList, null, 2)));
+
+          // Nén toàn bộ thư mục thành .zip rồi đổi đuôi sang .mcpack
+          $("progressFill").style.width = "92%";
+          setStatus("Đang nén toàn bộ thư mục thành .zip và đổi sang .mcpack...");
+          const zipOut = new JSZip();
+          for (const [p, bytes] of folder.entries()) {
+            zipOut.file(p, bytes);
+          }
+          const zipBlob = await zipOut.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+          const mcpackBlob = new Blob([zipBlob], { type: "application/octet-stream" });
+
+          const safeName = packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || ("ui" + nextNum);
+          const fileName = safeName + ".mcpack";
+          const previewBlob = frames[0] ? new Blob([frames[0]], { type: "image/png" }) : null;
+
+          const record = {
+            id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            createdAt: Date.now(),
+            title: packTitle,
+            fileName,
+            frameCount: frames.length,
+            frameDurationSec: state.frameDurationSec,
+            headerUuid,
+            sizeBytes: mcpackBlob.size,
+            previewBlob,
+            mcpackBlob,
+            savedToHistory: false
+          };
+
+          if (isAutoName) {
+            try { localStorage.setItem(UI_COUNTER_KEY, String(nextNum)); } catch (_) {}
+            $("packNameInput").value = "ui" + (nextNum + 1);
+          }
+
+          state.pendingExportItem = record;
+          if (state.exportedThumbUrl) URL.revokeObjectURL(state.exportedThumbUrl);
+          state.exportedThumbUrl = previewBlob ? URL.createObjectURL(previewBlob) : null;
+          if (state.exportedThumbUrl) $("exportedThumb").src = state.exportedThumbUrl;
+          $("exportedInfo").innerHTML = "<strong>" + fileName + "</strong><br/><span class='exported-sub'>" + frames.length + " frame • " + Math.max(1, Math.round(mcpackBlob.size / 1024)) + " KB</span>";
+          $("exportedResultWrap").classList.add("show");
+          $("progressFill").style.width = "100%";
+          setStatus("Xong " + fileName + ". Chọn Tải hoặc Tạm thời chưa tải.");
+        } catch (err) {
+          setStatus("Lỗi xuất file: " + (err && err.message ? err.message : err));
+        } finally {
+          state.isExporting = false;
+          if (state.isPlaying && $("builderView").style.display !== "none") startLoop();
+        }
+      });
+
+      $("downloadExportedBtn").addEventListener("click", async () => {
+        const rec = state.pendingExportItem;
+        if (!rec) return;
+        if (!rec.savedToHistory) {
+          try { await saveHist(rec); rec.savedToHistory = true; await refreshHistory(); } catch (_) {}
+        }
+        downloadBlob(rec.mcpackBlob, rec.fileName);
+      });
+
+      $("keepLaterExportedBtn").addEventListener("click", async () => {
+        const rec = state.pendingExportItem;
+        if (!rec) return;
+        if (!rec.savedToHistory) {
+          try { await saveHist(rec); rec.savedToHistory = true; await refreshHistory(); } catch (_) {}
+        }
+        setStatus("Đã lưu " + rec.fileName + " vào Lịch sử.");
+      });
+
+      window.addEventListener("resize", () => {
+        computeCoverScale();
+        applyMediaTransform();
+      });
+
+      renderMenu();
+      computeCoverScale();
+      updateLabels();
+      renderDemo(0);
+      startLoop();
+      loadZ1Extracted().catch(() => {});
+      refreshHistory().catch(() => {});
+    })();
+  </script>
+</body>
+</html>
