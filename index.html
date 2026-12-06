@@ -927,7 +927,6 @@
       const closeModalBtn = document.getElementById("closeModalBtn");
 
       const state = {
-        // Lưu bản đã giải nén từ z1: Map<đường_dẫn_tệp, Uint8Array>
         extractedZ1Files: null,
         templateSource: "fallback",
         mediaType: null,
@@ -1031,6 +1030,10 @@
 
       function openHistoryDb() {
         return new Promise((resolve, reject) => {
+          if (typeof indexedDB === "undefined") {
+            reject(new Error("IndexedDB không khả dụng"));
+            return;
+          }
           if (dbInstance) {
             resolve(dbInstance);
             return;
@@ -1213,6 +1216,10 @@
         historyModal.classList.add("open");
 
         try {
+          if (typeof JSZip === "undefined") {
+            modalFileList.textContent = "Không có JSZip để liệt kê tệp.";
+            return;
+          }
           const zip = await JSZip.loadAsync(await item.mcpackBlob.arrayBuffer());
           const names = Object.keys(zip.files).filter((k) => !zip.files[k].dir);
           modalFileList.textContent = "Tổng " + names.length + " tệp:\n" + names.join("\n");
@@ -1287,7 +1294,6 @@
         await refreshHistoryUI();
       });
 
-      // Bước 1 của quy trình: tải và giải nén sẵn khung z1 thành Map<path, Uint8Array>
       async function loadAndExtractZ1Template() {
         if (typeof JSZip === "undefined") {
           state.extractedZ1Files = new Map();
@@ -1307,7 +1313,6 @@
             for (const entry of Object.values(zip.files)) {
               if (entry.dir) continue;
               const p = entry.name.replace(/^\/+/, "");
-              // Bỏ các frame cũ có sẵn trong z1 (nếu có) để nhét frame mới đánh số thứ tự vào
               if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
               if (p === "betmc_background/betmc_background_static.png") continue;
               const bytes = await entry.async("uint8array");
@@ -1544,4 +1549,624 @@
         buildFrameTimeline();
         updateEstimates();
 
-        if (seekNow && sourceVideo.readyState >= 1)
+        if (seekNow && sourceVideo.readyState >= 1) {
+          showFrameByIndex(0, true);
+        }
+      }
+
+      function startPreviewLoop() {
+        stopPreviewLoop();
+        ensureStageVisibility();
+        if (!state.isPlaying || state.isExporting) return;
+
+        if (state.mediaType === "video" && state.frameTimes.length > 0) {
+          sourceVideo.loop = false;
+          const p = sourceVideo.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {});
+          }
+        }
+
+        lastFrameAdvanceTime = performance.now();
+
+        function tick(now) {
+          if (!state.isPlaying || state.isExporting) return;
+
+          if (state.mediaType === "video" && state.frameTimes.length > 0) {
+            const segStart = state.frameTimes[0];
+            const segEnd = Math.min(state.videoDuration, state.trimEnd);
+            const curT = sourceVideo.currentTime;
+
+            if (sourceVideo.ended || curT >= segEnd - 0.02) {
+              try {
+                sourceVideo.currentTime = segStart;
+              } catch (_) {}
+              if (sourceVideo.paused) {
+                const p2 = sourceVideo.play();
+                if (p2 && typeof p2.catch === "function") {
+                  p2.catch(() => {});
+                }
+              }
+            }
+
+            let activeIdx = 0;
+            for (let i = 0; i < state.frameTimes.length; i++) {
+              if (curT + 0.004 >= state.frameTimes[i]) {
+                activeIdx = i;
+              } else {
+                break;
+              }
+            }
+            state.currentFrameIdx = activeIdx;
+            framePill.textContent = "Frame #" + (activeIdx + 1) + " / " + state.frameTimes.length + " (" + state.frameDurationSec + "s/f)";
+          } else if (!state.mediaType) {
+            const frameDurationMs = Math.max(0.01, state.frameDurationSec) * 1000;
+            const elapsed = now - lastFrameAdvanceTime;
+            if (elapsed >= frameDurationMs) {
+              lastFrameAdvanceTime = now - Math.min(elapsed, frameDurationMs);
+              renderDemoFrame(state.currentFrameIdx + 1);
+            }
+          }
+
+          previewRafId = requestAnimationFrame(tick);
+        }
+
+        previewRafId = requestAnimationFrame(tick);
+      }
+
+      function stopPreviewLoop() {
+        if (previewRafId !== null) {
+          cancelAnimationFrame(previewRafId);
+          previewRafId = null;
+        }
+      }
+
+      function preventRangeJumpToNameInput(rangeEl) {
+        rangeEl.addEventListener("pointerdown", () => {
+          state.isScrubbingSlider = true;
+        });
+        const releaseScrub = () => {
+          state.isScrubbingSlider = false;
+          const scrollX = window.scrollX;
+          const scrollY = window.scrollY;
+          if (document.activeElement === rangeEl) rangeEl.blur();
+          if (document.activeElement === packNameInput) packNameInput.blur();
+          requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+        };
+        rangeEl.addEventListener("pointerup", releaseScrub);
+        rangeEl.addEventListener("pointercancel", releaseScrub);
+        rangeEl.addEventListener("touchend", releaseScrub, { passive: true });
+      }
+
+      [trimScrubRange, zoomRange, fpsRange].forEach(preventRangeJumpToNameInput);
+
+      function activateVideoWhenReady() {
+        state.mediaWidth = sourceVideo.videoWidth || 1280;
+        state.mediaHeight = sourceVideo.videoHeight || 720;
+        state.videoDuration = Number.isFinite(sourceVideo.duration) && sourceVideo.duration > 0 ? sourceVideo.duration : 5;
+        state.trimStart = 0;
+        state.trimEnd = state.videoDuration;
+        state.isPlaying = true;
+        togglePlayBtn.textContent = "Tạm dừng nền";
+
+        totalVideoDurLabel.textContent = state.videoDuration.toFixed(1) + "s";
+        trimStartInput.max = state.videoDuration.toFixed(2);
+        trimEndInput.max = state.videoDuration.toFixed(2);
+        trimStartInput.value = state.trimStart;
+        trimEndInput.value = state.trimEnd;
+        trimScrubRange.max = Math.max(0, state.videoDuration - 0.05).toFixed(2);
+        trimScrubRange.value = state.trimStart;
+
+        trimSection.style.display = "block";
+        ensureStageVisibility();
+
+        computeAutoCoverScale();
+        applyTransformToLayer();
+        buildFrameTimeline();
+        updateEstimates();
+        showFrameByIndex(0, true);
+        exportBtn.disabled = false;
+        statusBox.textContent = "Đã tải video (" + state.mediaWidth + "x" + state.mediaHeight + ", " + state.videoDuration.toFixed(1) + "s). Chọn đoạn video & thời lượng frame rồi xuất file.";
+        startPreviewLoop();
+      }
+
+      mediaInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (state.activeObjectUrl) {
+          URL.revokeObjectURL(state.activeObjectUrl);
+          state.activeObjectUrl = null;
+        }
+
+        const url = URL.createObjectURL(file);
+        state.activeObjectUrl = url;
+        state.panX = 0;
+        state.panY = 0;
+        state.zoomPercent = 100;
+        state.currentFrameIdx = 0;
+        zoomRange.value = 100;
+
+        stopPreviewLoop();
+        sourceVideo.pause();
+
+        const isVideoFile =
+          (file.type && file.type.startsWith("video/")) ||
+          /\.(mp4|webm|mov|m4v|ogg|ogv|mkv)$/i.test(file.name);
+
+        if (isVideoFile) {
+          state.mediaType = "video";
+          ensureStageVisibility();
+          sourceVideo.muted = true;
+          sourceVideo.playsInline = true;
+          sourceVideo.preload = "auto";
+
+          let initialized = false;
+          const onVideoReady = () => {
+            if (initialized) return;
+            if (sourceVideo.videoWidth > 0 && sourceVideo.videoHeight > 0) {
+              initialized = true;
+              activateVideoWhenReady();
+            }
+          };
+
+          sourceVideo.onloadedmetadata = onVideoReady;
+          sourceVideo.onloadeddata = onVideoReady;
+          sourceVideo.oncanplay = onVideoReady;
+          sourceVideo.onerror = () => {
+            if (initialized) return;
+            state.mediaType = null;
+            ensureStageVisibility();
+            renderDemoFrame(0);
+            statusBox.textContent = "Không thể đọc video này trên trình duyệt. Hãy thử file MP4 (H.264) hoặc WebM.";
+          };
+
+          sourceVideo.src = url;
+          sourceVideo.load();
+        } else {
+          state.mediaType = "image";
+          sourceVideo.removeAttribute("src");
+          trimSection.style.display = "none";
+          ensureStageVisibility();
+
+          sourceImage.onload = () => {
+            state.mediaWidth = sourceImage.naturalWidth || 1280;
+            state.mediaHeight = sourceImage.naturalHeight || 720;
+            computeAutoCoverScale();
+            applyTransformToLayer();
+            buildFrameTimeline();
+            updateEstimates();
+            showFrameByIndex(0, false);
+            exportBtn.disabled = false;
+            statusBox.textContent = "Đã tải ảnh nền (" + state.mediaWidth + "x" + state.mediaHeight + "). Sẵn sàng xuất file.";
+            startPreviewLoop();
+          };
+          sourceImage.onerror = () => {
+            state.mediaType = null;
+            ensureStageVisibility();
+            renderDemoFrame(0);
+            statusBox.textContent = "Không thể đọc ảnh này. Vui lòng thử lại với ảnh PNG/JPG/WebP.";
+          };
+          sourceImage.src = url;
+        }
+      });
+
+      previewFrame.addEventListener("pointerdown", (e) => {
+        state.isDragging = true;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragOriginPanX = state.panX;
+        state.dragOriginPanY = state.panY;
+        previewFrame.setPointerCapture(e.pointerId);
+      });
+
+      previewFrame.addEventListener("pointermove", (e) => {
+        if (!state.isDragging) return;
+        state.panX = state.dragOriginPanX + (e.clientX - state.dragStartX);
+        state.panY = state.dragOriginPanY + (e.clientY - state.dragStartY);
+        applyTransformToLayer();
+      });
+
+      function stopDrag(e) {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        if (e && previewFrame.hasPointerCapture(e.pointerId)) {
+          previewFrame.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      previewFrame.addEventListener("pointerup", stopDrag);
+      previewFrame.addEventListener("pointercancel", stopDrag);
+
+      prevFrameBtn.addEventListener("click", () => stepSingleFrame(-1));
+      nextFrameBtn.addEventListener("click", () => stepSingleFrame(1));
+
+      zoomRange.addEventListener("input", () => {
+        state.zoomPercent = parseInt(zoomRange.value, 10);
+        applyTransformToLayer();
+      });
+
+      autoFitBtn.addEventListener("click", () => {
+        state.zoomPercent = 100;
+        state.panX = 0;
+        state.panY = 0;
+        zoomRange.value = 100;
+        computeAutoCoverScale();
+        applyTransformToLayer();
+      });
+
+      togglePlayBtn.addEventListener("click", () => {
+        state.isPlaying = !state.isPlaying;
+        togglePlayBtn.textContent = state.isPlaying ? "Tạm dừng nền" : "Tiếp tục nền";
+        ensureStageVisibility();
+        if (state.isPlaying) {
+          startPreviewLoop();
+        } else {
+          stopPreviewLoop();
+          if (state.mediaType === "video") sourceVideo.pause();
+        }
+      });
+
+      trimStartInput.addEventListener("input", () => {
+        const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
+        const e = Math.min(state.videoDuration, Math.max(s + 0.05, parseFloat(trimEndInput.value) || state.trimEnd));
+        updateTrimLabelsOnly(s, e);
+      });
+      trimEndInput.addEventListener("input", () => {
+        const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
+        const e = Math.min(state.videoDuration, Math.max(s + 0.05, parseFloat(trimEndInput.value) || state.trimEnd));
+        updateTrimLabelsOnly(s, e);
+      });
+
+      trimStartInput.addEventListener("change", () => commitTrimValues(true));
+      trimEndInput.addEventListener("change", () => commitTrimValues(true));
+
+      fullVideoBtn.addEventListener("click", () => {
+        if (state.mediaType !== "video") return;
+        state.trimStart = 0;
+        state.trimEnd = Number(state.videoDuration.toFixed(2));
+        trimStartInput.value = state.trimStart;
+        trimEndInput.value = state.trimEnd;
+        trimScrubRange.value = state.trimStart;
+        buildFrameTimeline();
+        updateEstimates();
+        showFrameByIndex(0, true);
+      });
+
+      trimScrubRange.addEventListener("input", () => {
+        const startVal = parseFloat(trimScrubRange.value) || 0;
+        const span = Math.max(0.1, state.trimEnd - state.trimStart);
+        let nextStart = startVal;
+        let nextEnd = nextStart + span;
+        if (nextEnd > state.videoDuration) {
+          nextEnd = state.videoDuration;
+          nextStart = Math.max(0, nextEnd - span);
+        }
+        state.trimStart = Number(nextStart.toFixed(2));
+        state.trimEnd = Number(nextEnd.toFixed(2));
+        trimStartInput.value = state.trimStart;
+        trimEndInput.value = state.trimEnd;
+        updateTrimLabelsOnly(state.trimStart, state.trimEnd);
+        buildFrameTimeline();
+        showFrameByIndex(0, true);
+      });
+
+      fpsRange.addEventListener("input", () => {
+        state.fps = parseInt(fpsRange.value, 10);
+        state.frameDurationSec = Number((1 / state.fps).toFixed(4));
+        buildFrameTimeline();
+        updateEstimates();
+        showFrameByIndex(state.currentFrameIdx, false);
+      });
+
+      frameDurationInput.addEventListener("change", () => {
+        let val = parseFloat(frameDurationInput.value);
+        if (Number.isNaN(val) || val <= 0) val = 1 / state.fps;
+        val = Math.max(0.01, Math.min(5, val));
+        state.frameDurationSec = Number(val.toFixed(4));
+        updateEstimates();
+        showFrameByIndex(state.currentFrameIdx, false);
+      });
+
+      syncDurationByFpsBtn.addEventListener("click", () => {
+        state.frameDurationSec = Number((1 / state.fps).toFixed(4));
+        updateEstimates();
+        showFrameByIndex(state.currentFrameIdx, false);
+      });
+
+      window.addEventListener("resize", () => {
+        ensureStageVisibility();
+        computeAutoCoverScale();
+        applyTransformToLayer();
+      });
+
+      function drawCroppedFrameToCanvas(ctx, outW, outH) {
+        const frameRect = previewFrame.getBoundingClientRect();
+        const fw = Math.max(1, frameRect.width || outW);
+        const fh = Math.max(1, frameRect.height || outH);
+        const ratioToExport = outW / fw;
+
+        ctx.clearRect(0, 0, outW, outH);
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(0, 0, outW, outH);
+
+        const totalScale = state.autoCoverScale * (state.zoomPercent / 100);
+        const centerX = (fw / 2 + state.panX) * ratioToExport;
+        const centerY = (fh / 2 + state.panY) * ratioToExport;
+        const drawW = state.mediaWidth * totalScale * ratioToExport;
+        const drawH = state.mediaHeight * totalScale * ratioToExport;
+
+        const sourceEl = state.mediaType === "video" ? sourceVideo : sourceImage;
+        ctx.drawImage(sourceEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+      }
+
+      function isCanvasMostlyBlack(ctx) {
+        try {
+          const sampleSize = 16;
+          const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            sum += data[i] + data[i + 1] + data[i + 2];
+          }
+          return sum === 0;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function canvasToPngBytes(canvas) {
+        const dataUrl = canvas.toDataURL("image/png");
+        if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,")) {
+          throw new Error("Không tạo được dữ liệu ảnh PNG hợp lệ.");
+        }
+        const base64 = dataUrl.slice("data:image/png;base64,".length);
+        const binaryStr = atob(base64);
+        const len = binaryStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        if (len < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) {
+          throw new Error("Dữ liệu xuất ra không đúng chuẩn file PNG.");
+        }
+        return bytes;
+      }
+
+      function waitNextVideoFrameOrTick(timeoutMs) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          const timer = setTimeout(finish, timeoutMs || 140);
+
+          if (typeof sourceVideo.requestVideoFrameCallback === "function") {
+            try {
+              sourceVideo.requestVideoFrameCallback(() => finish());
+              return;
+            } catch (_) {}
+          }
+          requestAnimationFrame(() => setTimeout(finish, 40));
+        });
+      }
+
+      function seekToTimeExact(timeSec) {
+        return new Promise((resolve) => {
+          const clamped = Math.min(Math.max(0, timeSec), Math.max(0, state.videoDuration - 0.002));
+          let done = false;
+          const finish = async () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            sourceVideo.removeEventListener("seeked", finish);
+            await waitNextVideoFrameOrTick(140);
+            resolve();
+          };
+          const timer = setTimeout(finish, 1800);
+          sourceVideo.addEventListener("seeked", finish, { once: true });
+          try {
+            sourceVideo.currentTime = clamped;
+            if (Math.abs(sourceVideo.currentTime - clamped) < 0.002 && sourceVideo.readyState >= 2) {
+              finish();
+            }
+          } catch (_) {
+            finish();
+          }
+        });
+      }
+
+      async function extractFramesIntoFolderMap(folderMap, canvas, ctx, outW, outH) {
+        if (state.mediaType === "image") {
+          drawCroppedFrameToCanvas(ctx, outW, outH);
+          const png1 = canvasToPngBytes(canvas);
+          folderMap.set("betmc_background/betmc_background_frame/betmc_img_1_frame.png", png1);
+          folderMap.set("betmc_background/betmc_background_static.png", new Uint8Array(png1));
+          progressFill.style.width = "70%";
+          return [png1];
+        }
+
+        buildFrameTimeline();
+        const times = state.frameTimes;
+        const totalFrames = times.length;
+        const capturedList = [];
+
+        sourceVideo.pause();
+        sourceVideo.muted = true;
+
+        for (let i = 0; i < totalFrames; i++) {
+          const frameOrder = i + 1;
+          await seekToTimeExact(times[i]);
+          drawCroppedFrameToCanvas(ctx, outW, outH);
+
+          if (isCanvasMostlyBlack(ctx)) {
+            await waitNextVideoFrameOrTick(200);
+            drawCroppedFrameToCanvas(ctx, outW, outH);
+          }
+
+          const pngBytes = canvasToPngBytes(canvas);
+          capturedList.push(pngBytes);
+
+          folderMap.set(
+            "betmc_background/betmc_background_frame/betmc_img_" + frameOrder + "_frame.png",
+            pngBytes
+          );
+          if (frameOrder === 1) {
+            folderMap.set("betmc_background/betmc_background_static.png", new Uint8Array(pngBytes));
+          }
+
+          const pct = Math.round((frameOrder / totalFrames) * 80);
+          progressFill.style.width = pct + "%";
+          statusBox.textContent = "Đang cắt frame #" + frameOrder + "/" + totalFrames + " (" + times[i].toFixed(2) + "s) và xếp vào khung z1...";
+        }
+
+        return capturedList;
+      }
+
+      function uuidV4() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          const v = c === "x" ? r : (r & 0x3) | 0x8;
+          return v.toString(16);
+        });
+      }
+
+      function stripJsonComments(text) {
+        return text.replace(/^\s*\/\/.*$/gm, "");
+      }
+
+      const textDecoder = new TextDecoder("utf-8");
+      const textEncoder = new TextEncoder();
+
+      function buildBetmcBgCommonJson(frameCount) {
+        const safeCount = Math.max(1, frameCount);
+        const controls = [];
+        const rootObj = {
+          namespace: "betmc_background",
+          betmc_setting_static_background: {
+            "@betmc_common.betmc_setting_scr_background": {
+              $betmc_scr_backround_path: "betmc_background/betmc_background_static"
+            }
+          },
+          betmc_static_background_not_use_gradient: {
+            "@betmc_common.betmc_scr_bg_not_use_gradient": {
+              $betmc_scr_backround_path: "betmc_background/betmc_background_static"
+            }
+          },
+          betmc_static_background: {
+            "@betmc_common.betmc_scr_background": {
+              $betmc_scr_backround_path: "betmc_background/betmc_background_static"
+            }
+          },
+          "betmc_animation_bg_anim@betmc_config.betmc_main_config": {
+            anim_type: "offset",
+            easing: "linear",
+            duration: "$betmc_frame_duration",
+            from: "$betmc_animation_bg_offset",
+            to: "$betmc_animation_bg_offset"
+          }
+        };
+
+        for (let i = 1; i <= safeCount; i++) {
+          const key = String(i).padStart(2, "0");
+          rootObj["betmc_frame_img_" + i] = {
+            type: "image",
+            size: ["100%", "100%"],
+            texture: "betmc_background/betmc_background_frame/betmc_img_" + i + "_frame"
+          };
+          controls.push({
+            ["img_" + key + "@betmc_background.betmc_frame_img_" + i]: {}
+          });
+        }
+
+        rootObj.betmc_frame_image_base = {
+          type: "panel",
+          size: ["100%", "100%"],
+          clips_children: true
+        };
+
+        rootObj.betmc_animation_background_frame = {
+          type: "stack_panel",
+          orientation: "vertical",
+          size: ["100%", (safeCount * 100) + "%"],
+          anchor_from: "top_left",
+          anchor_to: "top_left",
+          clips_children: true,
+          offset: "@betmc_background.animation_frame_000",
+          controls
+        };
+
+        const pad3 = (n) => String(n).padStart(3, "0");
+        for (let idx = 0; idx < safeCount; idx++) {
+          const curName = "animation_frame_" + pad3(idx) + "@betmc_background.betmc_animation_bg_anim";
+          const nextIdx = idx + 1 < safeCount ? idx + 1 : 0;
+          rootObj[curName] = {
+            $betmc_animation_bg_offset: [0, (-(idx * 100)) + "%"],
+            next: "@betmc_background.animation_frame_" + pad3(nextIdx)
+          };
+        }
+
+        return textEncoder.encode(JSON.stringify(rootObj, null, 2));
+      }
+
+      function syncMetadataInExtractedFolder(folderMap, frameCount, frameDurationSec, packTitle) {
+        const headerUuid = uuidV4();
+        const moduleUuid = uuidV4();
+        const durVal = Number(Math.max(0.01, frameDurationSec).toFixed(4));
+
+        let manifestObj = null;
+        if (folderMap.has("manifest.json")) {
+          try {
+            const rawManifest = textDecoder.decode(folderMap.get("manifest.json"));
+            manifestObj = JSON.parse(stripJsonComments(rawManifest));
+          } catch (_) {
+            manifestObj = null;
+          }
+        }
+
+        if (!manifestObj || typeof manifestObj !== "object") {
+          manifestObj = {
+            format_version: 2,
+            header: {},
+            modules: [{ type: "resources", version: [0, 0, 1] }]
+          };
+        }
+
+        manifestObj.header = manifestObj.header || {};
+        manifestObj.header.name = packTitle;
+        manifestObj.header.description = packTitle + " (" + durVal + "s/frame)";
+        manifestObj.header.uuid = headerUuid;
+        if (!Array.isArray(manifestObj.header.version)) manifestObj.header.version = [0, 0, 1];
+        if (!Array.isArray(manifestObj.header.min_engine_version)) manifestObj.header.min_engine_version = [1, 17, 0];
+
+        if (!Array.isArray(manifestObj.modules) || manifestObj.modules.length === 0) {
+          manifestObj.modules = [{ type: "resources", version: [0, 0, 1] }];
+        }
+        manifestObj.modules[0].uuid = moduleUuid;
+        manifestObj.modules[0].description = packTitle;
+        if (!Array.isArray(manifestObj.modules[0].version)) manifestObj.modules[0].version = [0, 0, 1];
+
+        folderMap.set("manifest.json", textEncoder.encode(JSON.stringify(manifestObj, null, 2)));
+
+        let cfgText = null;
+        if (folderMap.has("betmc_config/config.json")) {
+          try {
+            cfgText = textDecoder.decode(folderMap.get("betmc_config/config.json"));
+          } catch (_) {
+            cfgText = null;
+          }
+        }
+
+        if (cfgText) {
+          if (/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/.test(cfgText)) {
+            cfgText = cfgText.replace(/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/, "$1" + durVal);
+          } else {
+            try {
+              const parsedCfg = JSON.parse(stripJsonComments(cfgText));
+              parsedCfg.betmc_main_config = parsedCfg.betmc_main_config || {};
+              parsedCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+              cfgText = JSON.stringify(parsedCfg, null, 2);
+            } catch (_) {
+              const fallbackCfg =
