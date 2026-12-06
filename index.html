@@ -22,7 +22,6 @@
 
     * {
       box-sizing: border-box;
-      user-select: none;
     }
 
     body {
@@ -93,7 +92,7 @@
       padding: 16px;
     }
 
-    /* Khung xem trước màn hình ngang (16:9 / Mobile landscape) */
+    /* Khung xem trước màn hình ngang (16:9) */
     .preview-stage-wrap {
       background: #090c10;
       border: 1px solid var(--border);
@@ -110,6 +109,7 @@
       overflow: hidden;
       cursor: grab;
       touch-action: none;
+      user-select: none;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
@@ -143,15 +143,16 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(10, 14, 20, 0.58);
+      background: rgba(10, 14, 20, 0.62);
       backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 0.45% 1.1%;
       border-radius: 6px;
       color: #fff;
       font-weight: 800;
       font-size: clamp(10px, 1.35vw, 18px);
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
     .mc-watermark .dot {
@@ -173,9 +174,10 @@
     }
 
     .mc-btn {
+      position: relative;
       width: 100%;
       padding: clamp(5px, 0.8vw, 12px) clamp(8px, 1.2vw, 16px);
-      background: rgba(24, 28, 36, 0.78);
+      background: rgba(24, 28, 36, 0.8);
       border: 1.5px solid rgba(255, 255, 255, 0.24);
       border-bottom-width: 3px;
       border-radius: 4px;
@@ -189,11 +191,53 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
     }
 
     .mc-btn.primary {
       background: rgba(34, 197, 94, 0.34);
       border-color: rgba(134, 239, 172, 0.65);
+    }
+
+    /* Hiệu ứng chuyển động UI khi bật xem trước chuyển động */
+    .ui-motion-active .mc-watermark {
+      animation: wmFloat 2.8s ease-in-out infinite;
+    }
+
+    .ui-motion-active .mc-btn {
+      animation: btnWave var(--ui-cycle, 2.4s) ease-in-out infinite;
+      animation-delay: calc(var(--btn-idx, 0) * 0.14s);
+    }
+
+    .ui-motion-active .mc-btn.primary {
+      animation: primaryPulse var(--ui-cycle, 2.4s) ease-in-out infinite;
+    }
+
+    @keyframes wmFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(2px); }
+    }
+
+    @keyframes btnWave {
+      0%, 100% {
+        transform: translateX(0px);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+      50% {
+        transform: translateX(4px);
+        border-color: rgba(56, 189, 248, 0.72);
+      }
+    }
+
+    @keyframes primaryPulse {
+      0%, 100% {
+        transform: translateX(0px) scale(1);
+        box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+      }
+      50% {
+        transform: translateX(5px) scale(1.02);
+        box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+      }
     }
 
     .mc-copyright {
@@ -208,6 +252,21 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
+    .frame-pill {
+      position: absolute;
+      right: 2.2%;
+      top: 3.5%;
+      z-index: 6;
+      background: rgba(9, 12, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
     .preview-toolbar {
       margin-top: 12px;
       display: flex;
@@ -217,6 +276,13 @@
       gap: 10px;
       font-size: 0.85rem;
       color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     /* Controls */
@@ -246,6 +312,7 @@
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
+      touch-action: pan-x;
     }
 
     .row-2 {
@@ -265,15 +332,16 @@
       padding: 8px 10px;
       font-family: 'Nunito', sans-serif;
       font-size: 0.85rem;
+      user-select: text;
     }
 
     .btn {
       border: none;
       border-radius: 9px;
-      padding: 9px 14px;
+      padding: 8px 12px;
       font-family: 'Nunito', sans-serif;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
@@ -293,9 +361,10 @@
       border: 1px solid var(--border);
     }
 
-    .btn-accent {
-      background: var(--accent);
-      color: #06131d;
+    .btn-secondary.active-toggle {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
     }
 
     .btn-export {
@@ -347,7 +416,7 @@
   <header class="app-header">
     <div>
       <h1>Minecraft Bedrock Start Screen Mod Builder</h1>
-      <p>Xem trước UI `vuadaden_start_screen.json`, căn khung/zoom, chọn đoạn tối đa 30s, chỉnh tốc độ frame và xuất `.mcpack`</p>
+      <p>Xem trước UI + chuyển động khung hình, căn zoom/kéo, chọn đoạn tối đa 30s, chỉnh FPS và xuất `.mcpack`</p>
     </div>
     <span class="badge">MAX TRIM: 30 GIÂY</span>
   </header>
@@ -361,11 +430,13 @@
           <img id="sourceImage" class="media-layer" alt="Preview" style="display:none;" />
 
           <!-- UI Overlay theo vuadaden_start_screen.json -->
-          <div id="mcUiOverlay" class="mc-ui-overlay">
+          <div id="mcUiOverlay" class="mc-ui-overlay ui-motion-active">
             <div class="mc-watermark">
               <span class="dot"></span>
               <span id="uiWatermarkText">vuadaden • Vua Đá Đền</span>
             </div>
+
+            <div id="framePill" class="frame-pill">Frame #0</div>
 
             <div id="uiBtnList" class="mc-btn-list"></div>
 
@@ -381,9 +452,10 @@
         <div>
           <strong>Kéo trực tiếp</strong> trên khung để căn chỉnh • Tỷ lệ fit: <span id="fitRatioLabel">Auto</span>
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button id="togglePlayBtn" class="btn btn-secondary" type="button">Tạm dừng xem trước</button>
-          <button id="autoFitBtn" class="btn btn-secondary" type="button">Tự căn vừa khung</button>
+        <div class="toolbar-actions">
+          <button id="toggleUiMotionBtn" class="btn btn-secondary active-toggle" type="button">Chuyển động UI: Bật</button>
+          <button id="togglePlayBtn" class="btn btn-secondary" type="button">Tạm dừng nền</button>
+          <button id="autoFitBtn" class="btn btn-secondary" type="button">Tự căn vừa</button>
         </div>
       </div>
     </section>
@@ -396,7 +468,7 @@
           <label for="mediaInput">1. Chọn Video (≤ 30s) hoặc Ảnh nền</label>
         </div>
         <input id="mediaInput" type="file" accept="video/*,image/*" />
-        <div class="hint">Video dài hơn 30 giây sẽ tự động giới hạn vùng chọn tối đa 30 giây để tối ưu dung lượng `.mcpack`.</div>
+        <div class="hint">Video dài hơn 30 giây sẽ tự động giới hạn vùng chọn tối đa 30 giây.</div>
       </div>
 
       <!-- 2. Cắt đoạn tối đa 30 giây -->
@@ -442,7 +514,7 @@
           <span id="fpsValLabel" class="val">12 FPS</span>
         </div>
         <input id="fpsRange" type="range" min="2" max="24" step="1" value="12" />
-        <div class="hint">Khoảng cách frame: <strong id="frameMsLabel">83 ms</strong> • Ước tính số frame xuất: <strong id="estFramesLabel">1</strong></div>
+        <div class="hint">Khoảng cách frame: <strong id="frameMsLabel">83 ms</strong> • Ước tính: <strong id="estFramesLabel">1</strong></div>
       </div>
 
       <!-- 5. Thông tin pack & nút xuất -->
@@ -450,7 +522,7 @@
         <div class="control-label">
           <label for="packNameInput">5. Tên gói Resource Pack</label>
         </div>
-        <input id="packNameInput" type="text" value="VuaDaDen Start Screen UI" />
+        <input id="packNameInput" type="text" value="VuaDaDen Start Screen UI" autocomplete="off" />
         <button id="exportBtn" class="btn btn-export" type="button" disabled>
           Tách Frame & Xuất File .MCPACK
         </button>
@@ -466,7 +538,6 @@
   <script>
     const MAX_TRIM_SECONDS = 30;
 
-    // Cấu trúc dữ liệu nền từ vuadaden_start_screen.json + danh sách nút chuẩn
     const TEMPLATE_DATA = {
       screen_name: "start_screen",
       namespace: "vuadaden_start",
@@ -483,12 +554,14 @@
       ]
     };
 
-    // DOM elements
     const previewFrame = document.getElementById("previewFrame");
     const sourceVideo = document.getElementById("sourceVideo");
     const sourceImage = document.getElementById("sourceImage");
+    const mcUiOverlay = document.getElementById("mcUiOverlay");
     const uiBtnList = document.getElementById("uiBtnList");
+    const framePill = document.getElementById("framePill");
     const fitRatioLabel = document.getElementById("fitRatioLabel");
+    const toggleUiMotionBtn = document.getElementById("toggleUiMotionBtn");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const autoFitBtn = document.getElementById("autoFitBtn");
 
@@ -516,9 +589,8 @@
     const progressFill = document.getElementById("progressFill");
     const statusBox = document.getElementById("statusBox");
 
-    // Trạng thái ứng dụng
     const state = {
-      mediaType: null, // 'video' | 'image'
+      mediaType: null,
       mediaWidth: 1920,
       mediaHeight: 1080,
       videoDuration: 0,
@@ -529,7 +601,9 @@
       panX: 0,
       panY: 0,
       fps: 12,
+      frameCounter: 0,
       isPlaying: true,
+      uiMotionEnabled: true,
       isDragging: false,
       dragStartX: 0,
       dragStartY: 0,
@@ -540,21 +614,27 @@
 
     let previewAnimTimer = null;
 
-    // Render các nút của vuadaden_start_screen.json
     function renderStartScreenButtons() {
       uiBtnList.innerHTML = "";
-      TEMPLATE_DATA.btns.forEach((btn) => {
+      TEMPLATE_DATA.btns.forEach((btn, idx) => {
         const div = document.createElement("div");
         div.className = "mc-btn" + (btn.primary ? " primary" : "");
+        div.style.setProperty("--btn-idx", idx);
         div.textContent = btn.text;
         uiBtnList.appendChild(div);
       });
       document.getElementById("uiWatermarkText").textContent = TEMPLATE_DATA.watermark_text;
       document.getElementById("uiCopyrightText").textContent = TEMPLATE_DATA.copyright_text;
       document.getElementById("uiVersionText").textContent = TEMPLATE_DATA.version_text;
+      syncUiMotionSpeed();
     }
 
-    // Tự động tính tỷ lệ để media phủ kín khung ngang mà không hụt chiều ngang/dọc
+    function syncUiMotionSpeed() {
+      // Nhịp chuyển động UI đồng bộ tương đối với FPS
+      const cycleSec = Math.max(1.0, Math.min(4.0, (24 / state.fps) * 1.4)).toFixed(2);
+      mcUiOverlay.style.setProperty("--ui-cycle", `${cycleSec}s`);
+    }
+
     function computeAutoCoverScale() {
       const frameRect = previewFrame.getBoundingClientRect();
       if (!frameRect.width || !frameRect.height || !state.mediaWidth || !state.mediaHeight) {
@@ -563,9 +643,6 @@
       }
       const frameRatio = frameRect.width / frameRect.height;
       const mediaRatio = state.mediaWidth / state.mediaHeight;
-
-      // Nếu ảnh/video hẹp hơn khung ngang (mediaRatio < frameRatio), scale theo chiều rộng để không bị hụt
-      // Nếu rộng hơn hoặc bằng, scale kiểu cover để lấp đầy khung
       const coverScale = Math.max(frameRect.width / state.mediaWidth, frameRect.height / state.mediaHeight);
       state.autoCoverScale = coverScale;
       fitRatioLabel.textContent = `${coverScale.toFixed(2)}x (${mediaRatio.toFixed(2)} vs ${frameRatio.toFixed(2)})`;
@@ -593,7 +670,7 @@
       fpsValLabel.textContent = `${state.fps} FPS`;
 
       if (state.mediaType === "image") {
-        estFramesLabel.textContent = "1 (Ảnh tĩnh)";
+        estFramesLabel.textContent = "1 frame (Ảnh tĩnh)";
       } else if (state.mediaType === "video") {
         const segDur = Math.max(0.1, state.trimEnd - state.trimStart);
         const count = Math.max(1, Math.round(segDur * state.fps));
@@ -604,14 +681,25 @@
       }
     }
 
-    // Đồng bộ thời gian trim và ràng buộc tối đa 30 giây
-    function syncTrimBounds(changedSource) {
+    // Chỉ cập nhật nhãn khi đang kéo, tránh gán đè value làm mất focus
+    function updateTrimLabelsOnly(startVal, endVal) {
+      const segDur = Math.max(0.1, endVal - startVal);
+      const count = Math.max(1, Math.round(segDur * state.fps));
+      trimDurationLabel.textContent = `${segDur.toFixed(1)}s / ${MAX_TRIM_SECONDS}.0s`;
+      if (state.mediaType === "video") {
+        estFramesLabel.textContent = `${count} frames (${segDur.toFixed(1)}s)`;
+      }
+    }
+
+    function commitTrimValues(changedSource, seekNow = true) {
       if (state.mediaType !== "video") return;
 
-      let start = parseFloat(trimStartInput.value) || 0;
-      let end = parseFloat(trimEndInput.value) || 0;
-      const maxDur = state.videoDuration;
+      let start = parseFloat(trimStartInput.value);
+      let end = parseFloat(trimEndInput.value);
+      if (Number.isNaN(start)) start = 0;
+      if (Number.isNaN(end)) end = state.trimEnd;
 
+      const maxDur = state.videoDuration;
       start = Math.max(0, Math.min(start, Math.max(0, maxDur - 0.1)));
       end = Math.max(start + 0.1, Math.min(end, maxDur));
 
@@ -626,40 +714,55 @@
       state.trimStart = Number(start.toFixed(2));
       state.trimEnd = Number(end.toFixed(2));
 
-      trimStartInput.value = state.trimStart;
-      trimEndInput.value = state.trimEnd;
-      trimScrubRange.max = Math.max(0, (maxDur - 0.1)).toFixed(2);
-      trimScrubRange.value = state.trimStart;
+      if (document.activeElement !== trimStartInput) {
+        trimStartInput.value = state.trimStart;
+      }
+      if (document.activeElement !== trimEndInput) {
+        trimEndInput.value = state.trimEnd;
+      }
+      if (document.activeElement !== trimScrubRange) {
+        trimScrubRange.value = state.trimStart;
+      }
 
       updateEstimates();
 
-      if (sourceVideo.readyState >= 1) {
+      if (seekNow && sourceVideo.readyState >= 1) {
         sourceVideo.currentTime = state.trimStart;
       }
     }
 
-    // Vòng lặp xem trước theo tốc độ FPS đã chọn
+    // Vòng lặp xem trước chuyển động nền + chỉ số frame theo FPS
     function restartPreviewLoop() {
       if (previewAnimTimer) {
         clearInterval(previewAnimTimer);
         previewAnimTimer = null;
       }
 
-      if (state.mediaType !== "video" || !state.isPlaying || state.isExporting) return;
+      if (!state.isPlaying || state.isExporting) return;
 
       const intervalMs = Math.max(30, Math.round(1000 / state.fps));
       previewAnimTimer = setInterval(() => {
-        if (sourceVideo.paused || sourceVideo.seeking) return;
-        const step = 1 / state.fps;
-        let nextTime = sourceVideo.currentTime + step;
-        if (nextTime >= state.trimEnd || nextTime >= state.videoDuration) {
-          nextTime = state.trimStart;
+        if (state.mediaType === "video") {
+          if (sourceVideo.seeking) return;
+          const step = 1 / state.fps;
+          let nextTime = sourceVideo.currentTime + step;
+          if (nextTime >= state.trimEnd || nextTime >= state.videoDuration) {
+            nextTime = state.trimStart;
+            state.frameCounter = 0;
+          } else {
+            state.frameCounter += 1;
+          }
+          sourceVideo.currentTime = nextTime;
+          framePill.textContent = `Frame #${state.frameCounter}`;
+        } else {
+          state.frameCounter = (state.frameCounter + 1) % 60;
+          framePill.textContent = state.mediaType === "image"
+            ? `UI Tick @ ${state.fps} FPS`
+            : `Preview @ ${state.fps} FPS`;
         }
-        sourceVideo.currentTime = nextTime;
       }, intervalMs);
     }
 
-    // Xử lý chọn file video hoặc ảnh
     mediaInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -668,6 +771,7 @@
       state.panX = 0;
       state.panY = 0;
       state.zoomPercent = 100;
+      state.frameCounter = 0;
       zoomRange.value = 100;
 
       if (file.type.startsWith("video/")) {
@@ -703,7 +807,6 @@
         };
       } else if (file.type.startsWith("image/")) {
         state.mediaType = "image";
-        if (previewAnimTimer) clearInterval(previewAnimTimer);
         sourceVideo.style.display = "none";
         sourceImage.style.display = "block";
         trimSection.style.display = "none";
@@ -715,7 +818,8 @@
           applyTransformToLayer();
           updateEstimates();
           exportBtn.disabled = false;
-          statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Kéo hoặc zoom để căn khung.`;
+          statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Có thể xem trước chuyển động UI và xuất .mcpack.`;
+          restartPreviewLoop();
         };
         sourceImage.src = url;
       }
@@ -734,10 +838,8 @@
 
     previewFrame.addEventListener("pointermove", (e) => {
       if (!state.isDragging) return;
-      const dx = e.clientX - state.dragStartX;
-      const dy = e.clientY - state.dragStartY;
-      state.panX = state.dragOriginPanX + dx;
-      state.panY = state.dragOriginPanY + dy;
+      state.panX = state.dragOriginPanX + (e.clientX - state.dragStartX);
+      state.panY = state.dragOriginPanY + (e.clientY - state.dragStartY);
       applyTransformToLayer();
     });
 
@@ -752,7 +854,7 @@
     previewFrame.addEventListener("pointerup", stopDrag);
     previewFrame.addEventListener("pointercancel", stopDrag);
 
-    // Zoom & Tự căn vừa
+    // Zoom
     zoomRange.addEventListener("input", () => {
       state.zoomPercent = parseInt(zoomRange.value, 10);
       applyTransformToLayer();
@@ -767,26 +869,57 @@
       applyTransformToLayer();
     });
 
+    toggleUiMotionBtn.addEventListener("click", () => {
+      state.uiMotionEnabled = !state.uiMotionEnabled;
+      mcUiOverlay.classList.toggle("ui-motion-active", state.uiMotionEnabled);
+      toggleUiMotionBtn.classList.toggle("active-toggle", state.uiMotionEnabled);
+      toggleUiMotionBtn.textContent = state.uiMotionEnabled ? "Chuyển động UI: Bật" : "Chuyển động UI: Tắt";
+    });
+
     togglePlayBtn.addEventListener("click", () => {
       state.isPlaying = !state.isPlaying;
-      togglePlayBtn.textContent = state.isPlaying ? "Tạm dừng xem trước" : "Tiếp tục xem trước";
+      togglePlayBtn.textContent = state.isPlaying ? "Tạm dừng nền" : "Tiếp tục nền";
       restartPreviewLoop();
     });
 
-    // Trim inputs
-    trimStartInput.addEventListener("change", () => syncTrimBounds("start"));
-    trimEndInput.addEventListener("change", () => syncTrimBounds("end"));
+    // Trim inputs: cập nhật mượt khi đang nhập/kéo, chuẩn hóa khi xong (change/pointerup)
+    trimStartInput.addEventListener("input", () => {
+      const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
+      const e = Math.min(state.videoDuration, Math.max(s + 0.1, parseFloat(trimEndInput.value) || state.trimEnd));
+      updateTrimLabelsOnly(s, Math.min(e, s + MAX_TRIM_SECONDS));
+    });
+    trimEndInput.addEventListener("input", () => {
+      const s = Math.max(0, parseFloat(trimStartInput.value) || 0);
+      const e = Math.min(state.videoDuration, parseFloat(trimEndInput.value) || s + 0.1);
+      updateTrimLabelsOnly(Math.max(s, e - MAX_TRIM_SECONDS), e);
+    });
+
+    trimStartInput.addEventListener("change", () => commitTrimValues("start", true));
+    trimEndInput.addEventListener("change", () => commitTrimValues("end", true));
+
     trimScrubRange.addEventListener("input", () => {
       const startVal = parseFloat(trimScrubRange.value) || 0;
       const currentSpan = Math.min(MAX_TRIM_SECONDS, Math.max(0.5, state.trimEnd - state.trimStart));
-      trimStartInput.value = startVal.toFixed(2);
-      trimEndInput.value = Math.min(state.videoDuration, startVal + currentSpan).toFixed(2);
-      syncTrimBounds("start");
+      const endVal = Math.min(state.videoDuration, startVal + currentSpan);
+      state.trimStart = Number(startVal.toFixed(2));
+      state.trimEnd = Number(endVal.toFixed(2));
+      updateTrimLabelsOnly(state.trimStart, state.trimEnd);
+      if (sourceVideo.readyState >= 1 && !sourceVideo.seeking) {
+        sourceVideo.currentTime = state.trimStart;
+      }
     });
 
-    // FPS slider
+    trimScrubRange.addEventListener("change", () => {
+      if (document.activeElement === trimScrubRange) {
+        trimScrubRange.blur();
+      }
+      commitTrimValues("start", true);
+    });
+
+    // FPS slider: không gọi blur() hay đụng vào packNameInput
     fpsRange.addEventListener("input", () => {
       state.fps = parseInt(fpsRange.value, 10);
+      syncUiMotionSpeed();
       updateEstimates();
       restartPreviewLoop();
     });
@@ -798,7 +931,6 @@
       }
     });
 
-    // Vẽ đúng phần đang hiển thị trong khung xem trước lên canvas xuất (1280x720)
     function drawCroppedFrameToCanvas(ctx, outW, outH) {
       const frameRect = previewFrame.getBoundingClientRect();
       const ratioToExport = outW / frameRect.width;
@@ -840,7 +972,6 @@
       });
     }
 
-    // Tách frame và xuất .mcpack
     exportBtn.addEventListener("click", async () => {
       if (!state.mediaType || state.isExporting) return;
       if (typeof JSZip === "undefined") {
@@ -869,8 +1000,7 @@
           drawCroppedFrameToCanvas(ctx, outW, outH);
           const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
           const buf = await blob.arrayBuffer();
-          const path = "textures/ui/vuadaden_bg_0.png";
-          zip.file(path, buf);
+          zip.file("textures/ui/vuadaden_bg_0.png", buf);
           framePaths.push("textures/ui/vuadaden_bg_0");
           progressFill.style.width = "70%";
         } else {
@@ -965,9 +1095,9 @@
       }
     });
 
-    // Khởi tạo ban đầu
     renderStartScreenButtons();
     updateEstimates();
+    restartPreviewLoop();
   </script>
 </body>
 </html>
