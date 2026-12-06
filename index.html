@@ -117,7 +117,6 @@
       cursor: grabbing;
     }
 
-    /* Demo frame pattern (white & magenta blocks like reference) when no media is loaded */
     .demo-frame-layer {
       position: absolute;
       inset: 0;
@@ -168,7 +167,6 @@
       font-family: 'Nunito', sans-serif;
     }
 
-    /* Left-middle vertical menu matching the reference screenshot */
     .betmc-menu-stack {
       position: absolute;
       left: 3.4%;
@@ -225,7 +223,6 @@
       }
     }
 
-    /* Bottom-left BetMC footer info */
     .betmc-footer-info {
       position: absolute;
       left: 3.4%;
@@ -448,14 +445,6 @@
     <aside class="panel">
       <div class="control-group">
         <div class="control-label">
-          <label for="templateZipInput">0. Tải khung xương gốc (New Folder 2.zip)</label>
-        </div>
-        <input id="templateZipInput" type="file" accept=".zip,.mcpack,application/zip" />
-        <div id="templateStatusHint" class="hint">Chưa nạp file ZIP gốc: sẽ dùng cấu trúc khung xương BetMC UI tích hợp sẵn và đổi UUID mới mỗi lần xuất.</div>
-      </div>
-
-      <div class="control-group">
-        <div class="control-label">
           <label for="mediaInput">1. Chọn Video (≤ 30s) hoặc Ảnh nền</label>
         </div>
         <input id="mediaInput" type="file" accept="video/*,image/*" />
@@ -526,13 +515,26 @@
         <div id="progressWrap" class="progress-bar-wrap">
           <div id="progressFill" class="progress-bar-fill"></div>
         </div>
-        <div id="statusBox" class="status-box">Đang hiển thị frame ví dụ trắng/tím &amp; UI BetMC. Chọn ảnh hoặc video để xuất .mcpack.</div>
+        <div id="statusBox" class="status-box">Đang tải khung xương nền... Chọn ảnh hoặc video để xuất .mcpack.</div>
       </div>
     </aside>
   </main>
 
   <script>
     const MAX_TRIM_SECONDS = 30;
+    // Đặt file ZIP khung xương cùng thư mục repo trên GitHub (ưu tiên tên không dấu cách như betmc_template.zip)
+    const TEMPLATE_ZIP_CANDIDATES = ["./betmc_template.zip", "./New%20Folder%202.zip"];
+
+    const DEFAULT_BETMC_CONFIG = JSON.stringify(
+      {
+        namespace: "betmc_config",
+        betmc_main_config: {
+          "$betmc_frame_duration|default": 0.08
+        }
+      },
+      null,
+      2
+    );
 
     const BETMC_MENU_ITEMS = [
       { id: "play_button", label: "Play", icon: "play" },
@@ -571,8 +573,6 @@
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const autoFitBtn = document.getElementById("autoFitBtn");
 
-    const templateZipInput = document.getElementById("templateZipInput");
-    const templateStatusHint = document.getElementById("templateStatusHint");
     const mediaInput = document.getElementById("mediaInput");
     const trimSection = document.getElementById("trimSection");
     const trimStartInput = document.getElementById("trimStartInput");
@@ -602,7 +602,7 @@
 
     const state = {
       templateZip: null,
-      templateFileName: null,
+      templateSource: "fallback",
       mediaType: null,
       mediaWidth: 1920,
       mediaHeight: 1080,
@@ -631,6 +631,32 @@
 
     let previewRafId = null;
     let lastFrameAdvanceTime = 0;
+
+    async function loadTemplateZipAutomatically() {
+      if (typeof JSZip === "undefined") {
+        statusBox.textContent = "Đang dùng khung xương dự phòng (không tải được JSZip). Chọn ảnh hoặc video để xuất.";
+        return;
+      }
+
+      for (const candidateUrl of TEMPLATE_ZIP_CANDIDATES) {
+        try {
+          const resp = await fetch(candidateUrl, { cache: "no-store" });
+          if (!resp.ok) continue;
+          const buf = await resp.arrayBuffer();
+          const zip = await JSZip.loadAsync(buf);
+          state.templateZip = zip;
+          state.templateSource = candidateUrl;
+          statusBox.textContent = `Đã gắn khung xương tự động (${candidateUrl}). Chọn ảnh hoặc video để xuất .mcpack.`;
+          return;
+        } catch (_) {
+          // Thử ứng viên kế tiếp hoặc chuyển sang dự phòng an toàn
+        }
+      }
+
+      state.templateZip = null;
+      state.templateSource = "fallback";
+      statusBox.textContent = "Đang dùng khung xương BetMC tích hợp sẵn. Chọn ảnh hoặc video để xuất .mcpack.";
+    }
 
     function createIconSvg(kind) {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -908,19 +934,6 @@
     }
 
     [trimScrubRange, zoomRange, fpsRange, frameSpeedRange].forEach(preventRangeJumpToNameInput);
-
-    templateZipInput.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file || typeof JSZip === "undefined") return;
-      try {
-        const zip = await JSZip.loadAsync(file);
-        state.templateZip = zip;
-        state.templateFileName = file.name;
-        templateStatusHint.textContent = `Đã nạp khung xương từ "${file.name}" (${Object.keys(zip.files).length} mục). Sẽ cấp UUID mới mỗi lần xuất.`;
-      } catch (err) {
-        templateStatusHint.textContent = `Không đọc được file ZIP: ${err.message || err}`;
-      }
-    });
 
     function activateVideoWhenReady() {
       demoFrameLayer.style.display = "none";
@@ -1295,6 +1308,10 @@
       });
     }
 
+    function stripJsonComments(text) {
+      return text.replace(/^\s*\/\/.*$/gm, "");
+    }
+
     function buildBetmcBgCommonJson(frameCount) {
       const controls = [];
       for (let i = 1; i <= frameCount; i++) {
@@ -1362,105 +1379,134 @@
       const headerUuid = uuidV4();
       const moduleUuid = uuidV4();
       const durVal = Number(Math.max(0.01, frameStepSec).toFixed(4));
+      const tpl = state.templateZip;
 
-      if (state.templateZip) {
-        const entries = Object.values(state.templateZip.files);
-        for (const entry of entries) {
+      if (tpl) {
+        for (const entry of Object.values(tpl.files)) {
           if (entry.dir) continue;
           const p = entry.name;
           if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
+          if (p === "betmc_background/betmc_background_static.png") continue;
           const data = await entry.async("uint8array");
           zipOut.file(p, data);
         }
       }
 
-      // 1. manifest.json with fresh UUIDs every export
-      const existingManifestText = state.templateZip?.file("manifest.json")
-        ? await state.templateZip.file("manifest.json").async("string")
-        : null;
-
-      let manifestObj;
-      if (existingManifestText) {
-        const cleaned = existingManifestText.replace(/\/\/.*$/gm, "");
-        manifestObj = JSON.parse(cleaned);
-        manifestObj.header = manifestObj.header || {};
-        manifestObj.header.name = packTitle;
-        manifestObj.header.description = `${packTitle} (${durVal}s/frame)`;
-        manifestObj.header.uuid = headerUuid;
-        if (Array.isArray(manifestObj.modules) && manifestObj.modules.length > 0) {
-          manifestObj.modules[0].uuid = moduleUuid;
-          manifestObj.modules[0].description = packTitle;
+      // 1. manifest.json luôn sinh UUID mới
+      let manifestObj = null;
+      if (tpl?.file("manifest.json")) {
+        try {
+          const rawManifest = await tpl.file("manifest.json").async("string");
+          manifestObj = JSON.parse(stripJsonComments(rawManifest));
+        } catch (_) {
+          manifestObj = null;
         }
-      } else {
+      }
+
+      if (!manifestObj || typeof manifestObj !== "object") {
         manifestObj = {
           format_version: 2,
-          header: {
-            description: `${packTitle} (${durVal}s/frame)`,
-            name: packTitle,
-            uuid: headerUuid,
-            version: [0, 0, 1],
-            min_engine_version: [1, 17, 0]
-          },
-          modules: [
-            {
-              description: packTitle,
-              type: "resources",
-              uuid: moduleUuid,
-              version: [0, 0, 1]
-            }
-          ]
+          header: {},
+          modules: [{ type: "resources", version: [0, 0, 1] }]
         };
       }
+
+      manifestObj.header = manifestObj.header || {};
+      manifestObj.header.name = packTitle;
+      manifestObj.header.description = `${packTitle} (${durVal}s/frame)`;
+      manifestObj.header.uuid = headerUuid;
+      if (!Array.isArray(manifestObj.header.version)) manifestObj.header.version = [0, 0, 1];
+      if (!Array.isArray(manifestObj.header.min_engine_version)) manifestObj.header.min_engine_version = [1, 17, 0];
+
+      if (!Array.isArray(manifestObj.modules) || manifestObj.modules.length === 0) {
+        manifestObj.modules = [{ type: "resources", version: [0, 0, 1] }];
+      }
+      manifestObj.modules[0].uuid = moduleUuid;
+      manifestObj.modules[0].description = packTitle;
+      if (!Array.isArray(manifestObj.modules[0].version)) manifestObj.modules[0].version = [0, 0, 1];
+
       zipOut.file("manifest.json", JSON.stringify(manifestObj, null, 2));
 
-      // 2. Update $betmc_frame_duration in betmc_config/config.json
-      if (state.templateZip?.file("betmc_config/config.json")) {
-        let cfgText = await state.templateZip.file("betmc_config/config.json").async("string");
-        if (/\$betmc_frame_duration\|default"\s*:\s*[0-9.]+/.test(cfgText)) {
-          cfgText = cfgText.replace(
-            /(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/,
-            `$1${durVal}`
-          );
+      // 2. betmc_config/config.json cập nhật $betmc_frame_duration
+      let cfgText = null;
+      if (tpl?.file("betmc_config/config.json")) {
+        try {
+          cfgText = await tpl.file("betmc_config/config.json").async("string");
+        } catch (_) {
+          cfgText = null;
         }
-        zipOut.file("betmc_config/config.json", cfgText);
       }
 
-      // 3. Rebuild betmc_ui/betmc_common/betmc_bg_common.json for exact frameCount
+      if (cfgText) {
+        if (/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/.test(cfgText)) {
+          cfgText = cfgText.replace(/(\$betmc_frame_duration\|default"\s*:\s*)[0-9.]+/, `$1${durVal}`);
+        } else {
+          try {
+            const parsedCfg = JSON.parse(stripJsonComments(cfgText));
+            parsedCfg.betmc_main_config = parsedCfg.betmc_main_config || {};
+            parsedCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+            cfgText = JSON.stringify(parsedCfg, null, 2);
+          } catch (_) {
+            const fallbackCfg = JSON.parse(DEFAULT_BETMC_CONFIG);
+            fallbackCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+            cfgText = JSON.stringify(fallbackCfg, null, 2);
+          }
+        }
+        zipOut.file("betmc_config/config.json", cfgText);
+      } else {
+        const fallbackCfg = JSON.parse(DEFAULT_BETMC_CONFIG);
+        fallbackCfg.betmc_main_config["$betmc_frame_duration|default"] = durVal;
+        zipOut.file("betmc_config/config.json", JSON.stringify(fallbackCfg, null, 2));
+      }
+
+      // 3. betmc_ui/betmc_common/betmc_bg_common.json theo số frame
       zipOut.file("betmc_ui/betmc_common/betmc_bg_common.json", buildBetmcBgCommonJson(frameCount));
 
-      // 4. Sync textures/textures_list.json
+      // 4. textures/textures_list.json
       const frameTexturePaths = [];
       for (let i = 1; i <= frameCount; i++) {
         frameTexturePaths.push(`betmc_background/betmc_background_frame/betmc_img_${i}_frame`);
       }
 
-      if (state.templateZip?.file("textures/textures_list.json")) {
-        const texListText = await state.templateZip.file("textures/textures_list.json").async("string");
-        const texList = JSON.parse(texListText.replace(/\/\/.*$/gm, ""));
-        const filtered = texList.filter(
-          (item) => typeof item === "string" && !item.startsWith("betmc_background/betmc_background_frame/")
-        );
-        zipOut.file("textures/textures_list.json", JSON.stringify(filtered.concat(frameTexturePaths), null, 2));
-      } else {
-        zipOut.file("textures/textures_list.json", JSON.stringify(frameTexturePaths, null, 2));
-      }
-
-      // 5. Sync contents.json if present in template
-      if (state.templateZip?.file("contents.json")) {
-        const contentsText = await state.templateZip.file("contents.json").async("string");
-        const contentsObj = JSON.parse(contentsText);
-        const baseItems = (contentsObj.content || []).filter(
-          (item) =>
-            item &&
-            typeof item.path === "string" &&
-            !item.path.startsWith("betmc_background/betmc_background_frame/")
-        );
-        for (let i = 1; i <= frameCount; i++) {
-          baseItems.push({
-            path: `betmc_background/betmc_background_frame/betmc_img_${i}_frame.png`
-          });
+      let texListItems = [];
+      if (tpl?.file("textures/textures_list.json")) {
+        try {
+          const rawTexList = await tpl.file("textures/textures_list.json").async("string");
+          const parsedTex = JSON.parse(stripJsonComments(rawTexList));
+          if (Array.isArray(parsedTex)) {
+            texListItems = parsedTex.filter(
+              (item) => typeof item === "string" && !item.startsWith("betmc_background/betmc_background_frame/")
+            );
+          }
+        } catch (_) {
+          texListItems = [];
         }
-        zipOut.file("contents.json", JSON.stringify({ content: baseItems }, null, 2));
+      }
+      zipOut.file("textures/textures_list.json", JSON.stringify(texListItems.concat(frameTexturePaths), null, 2));
+
+      // 5. contents.json nếu có trong khung xương
+      if (tpl?.file("contents.json")) {
+        try {
+          const rawContents = await tpl.file("contents.json").async("string");
+          const parsedContents = JSON.parse(stripJsonComments(rawContents));
+          const existingList = Array.isArray(parsedContents?.content) ? parsedContents.content : [];
+          const filteredContents = existingList.filter(
+            (item) =>
+              item &&
+              typeof item.path === "string" &&
+              !item.path.startsWith("betmc_background/betmc_background_frame/") &&
+              item.path !== "betmc_background/betmc_background_static.png"
+          );
+          filteredContents.push({ path: "betmc_background/betmc_background_static.png" });
+          for (let i = 1; i <= frameCount; i++) {
+            filteredContents.push({
+              path: `betmc_background/betmc_background_frame/betmc_img_${i}_frame.png`
+            });
+          }
+          zipOut.file("contents.json", JSON.stringify({ content: filteredContents }, null, 2));
+        } catch (_) {
+          // Bỏ qua nếu contents.json gốc không hợp lệ
+        }
       }
 
       return { headerUuid, moduleUuid };
@@ -1533,7 +1579,7 @@
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
 
         progressFill.style.width = "100%";
-        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameIndices.length} frame • ${state.frameStepSec.toFixed(2)}s/frame) • UUID: ${ids.headerUuid.slice(0, 8)}...`;
+        statusBox.textContent = `Hoàn tất! Đã xuất ${safeFileName}.mcpack (${frameIndices.length} frame • ${state.frameStepSec.toFixed(2)}s/frame) • Khung: ${state.templateSource} • UUID: ${ids.headerUuid.slice(0, 8)}...`;
       } catch (err) {
         statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
       } finally {
@@ -1549,6 +1595,7 @@
     updateEstimates();
     renderDemoFrame(0);
     startPreviewLoop();
+    loadTemplateZipAutomatically();
   </script>
 </body>
 </html>
