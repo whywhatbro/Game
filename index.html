@@ -138,7 +138,8 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #000000;
+      min-height: 180px;
+      background: radial-gradient(circle at 60% 35%, #1e293b 0%, #0b0f17 75%);
       border-radius: 8px;
       overflow: hidden;
       cursor: grab;
@@ -155,7 +156,7 @@
     .demo-frame-layer {
       position: absolute;
       inset: 0;
-      background: #000000;
+      background: radial-gradient(circle at 60% 35%, #1c2433 0%, #090c12 80%);
       z-index: 1;
       pointer-events: none;
       overflow: hidden;
@@ -192,6 +193,7 @@
       max-width: none;
       max-height: none;
       z-index: 2;
+      background: #111827;
       will-change: transform;
     }
 
@@ -201,6 +203,7 @@
       pointer-events: none;
       z-index: 5;
       font-family: 'Nunito', sans-serif;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.12) 42%, rgba(0, 0, 0, 0) 100%);
     }
 
     .betmc-menu-stack {
@@ -212,7 +215,7 @@
       flex-direction: column;
       gap: clamp(3px, 0.45vw, 7px);
       width: auto;
-      max-width: 34%;
+      max-width: 68%;
     }
 
     .betmc-menu-btn {
@@ -221,17 +224,17 @@
       gap: clamp(6px, 0.8vw, 12px);
       padding: clamp(2px, 0.35vw, 6px) clamp(6px, 0.7vw, 10px);
       border-radius: 4px;
-      color: #f8fafc;
+      color: #ffffff;
       font-weight: 800;
-      font-size: clamp(9px, 1.15vw, 15px);
+      font-size: clamp(10px, 1.15vw, 15px);
       line-height: 1.25;
-      text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 1.5px 1.5px 0 rgba(0, 0, 0, 0.95);
       white-space: nowrap;
     }
 
     .betmc-menu-icon {
-      width: clamp(11px, 1.3vw, 17px);
-      height: clamp(11px, 1.3vw, 17px);
+      width: clamp(12px, 1.3vw, 17px);
+      height: clamp(12px, 1.3vw, 17px);
       flex: 0 0 auto;
       stroke: #ffffff;
       fill: none;
@@ -245,11 +248,12 @@
       position: absolute;
       left: 3.4%;
       bottom: 3.2%;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: clamp(7.5px, 0.95vw, 12.5px);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: clamp(8px, 0.95vw, 12.5px);
       font-weight: 700;
       line-height: 1.32;
-      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 1px 1px 0 rgba(0, 0, 0, 0.95);
+      max-width: 92%;
     }
 
     .frame-pill {
@@ -257,9 +261,9 @@
       right: 2.2%;
       top: 3.5%;
       z-index: 6;
-      background: rgba(9, 12, 16, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #e2e8f0;
+      background: rgba(9, 12, 16, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
       font-size: 0.75rem;
       font-weight: 800;
       padding: 4px 9px;
@@ -283,6 +287,14 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+
+    .under-preview-zoom {
+      margin-top: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
     }
 
     .control-group {
@@ -381,6 +393,21 @@
       margin-top: 6px;
     }
 
+    .btn-download-now {
+      flex: 1;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      padding: 9px 12px;
+    }
+
+    .btn-keep-later {
+      flex: 1;
+      background: #283347;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+    }
+
     .hint {
       font-size: 0.78rem;
       color: var(--muted);
@@ -416,7 +443,60 @@
       transition: width 0.15s ease;
     }
 
-    /* History Tab Styles */
+    .exported-result-wrap {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exported-result-wrap.show {
+      display: flex;
+    }
+
+    .exported-preview-card {
+      background: #10151f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .exported-thumb {
+      width: 96px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+      background: #111827;
+    }
+
+    .exported-info {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .exported-filename {
+      font-weight: 900;
+      word-break: break-word;
+    }
+
+    .exported-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .exported-choice-row {
+      display: flex;
+      gap: 8px;
+    }
+
     .history-wrap {
       max-width: 1380px;
       margin: 0 auto;
@@ -539,7 +619,7 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       object-fit: contain;
-      background: #000;
+      background: #0b0f17;
       border-radius: 8px;
       border: 1px solid var(--border);
     }
@@ -610,6 +690,18 @@
           <button id="autoFitBtn" class="btn btn-secondary" type="button">Tự căn vừa</button>
         </div>
       </div>
+
+      <div class="under-preview-zoom">
+        <div class="control-label">
+          <label for="zoomRange">Phóng to / Thu nhỏ khung</label>
+          <span id="zoomValLabel" class="val">100%</span>
+        </div>
+        <input id="zoomRange" type="range" min="50" max="300" step="1" value="100" />
+        <div class="row-2" style="margin-top:6px;">
+          <div class="hint" style="margin-top:0;">Lệch X: <strong id="panXLabel">0px</strong></div>
+          <div class="hint" style="margin-top:0;">Lệch Y: <strong id="panYLabel">0px</strong></div>
+        </div>
+      </div>
     </section>
 
     <aside class="panel">
@@ -648,25 +740,13 @@
 
       <div class="control-group">
         <div class="control-label">
-          <label for="zoomRange">3. Phóng to / Thu nhỏ khung</label>
-          <span id="zoomValLabel" class="val">100%</span>
-        </div>
-        <input id="zoomRange" type="range" min="50" max="300" step="1" value="100" />
-        <div class="row-2" style="margin-top:8px;">
-          <div class="hint">Lệch X: <strong id="panXLabel">0px</strong></div>
-          <div class="hint">Lệch Y: <strong id="panYLabel">0px</strong></div>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <div class="control-label">
-          <label for="fpsRange">4. FPS tách frame (khung hình / giây)</label>
+          <label for="fpsRange">3. FPS tách frame (khung hình / giây)</label>
           <span id="fpsValLabel" class="val">12 FPS</span>
         </div>
         <input id="fpsRange" type="range" min="1" max="30" step="1" value="12" />
 
         <div class="control-label" style="margin-top:10px;">
-          <label for="frameDurationInput">5. Thời lượng mỗi frame (giây / frame)</label>
+          <label for="frameDurationInput">4. Thời lượng mỗi frame (giây / frame)</label>
           <span id="frameDurationValLabel" class="val">0.0833s</span>
         </div>
         <div class="row-2">
@@ -679,17 +759,28 @@
 
       <div class="control-group">
         <div class="control-label">
-          <label for="packNameInput">6. Tên gói Resource Pack</label>
+          <label for="packNameInput">5. Tên gói Resource Pack</label>
         </div>
         <input id="packNameInput" type="text" value="BetMC Animated Start UI" autocomplete="off" />
         <button id="exportBtn" class="btn btn-export" type="button" disabled>
-          Tách Frame &amp; Xuất File .MCPACK (Lưu Lịch Sử + UUID Mới)
+          Xuất file
         </button>
 
         <div id="progressWrap" class="progress-bar-wrap">
           <div id="progressFill" class="progress-bar-fill"></div>
         </div>
-        <div id="statusBox" class="status-box">Đang tải khung xương nền... Chọn ảnh hoặc video để xuất .mcpack.</div>
+        <div id="statusBox" class="status-box">Đang tải khung xương nền... Chọn ảnh hoặc video để xuất file.</div>
+
+        <div id="exportedResultWrap" class="exported-result-wrap">
+          <div id="exportedPreviewCard" class="exported-preview-card">
+            <img id="exportedThumb" class="exported-thumb" alt="Ảnh xem trước file xuất" />
+            <div id="exportedInfo" class="exported-info"></div>
+          </div>
+          <div class="exported-choice-row">
+            <button id="downloadExportedBtn" class="btn btn-download-now" type="button">Tải</button>
+            <button id="keepLaterExportedBtn" class="btn btn-keep-later" type="button">Tạm thời chưa tải</button>
+          </div>
+        </div>
       </div>
     </aside>
   </main>
@@ -750,7 +841,6 @@
       { id: "achievement_button", label: "Achievements", icon: "trophy" },
       { id: "settings_button", label: "Settings", icon: "gear" },
       { id: "marketplace_button", label: "Marketplace", icon: "store" },
-      { id: "menu_button", label: "BetMC Menu", icon: "menu" },
       { id: "exit_button", label: "Exit Game", icon: "close" }
     ];
 
@@ -777,6 +867,7 @@
     const demoBlock2 = document.getElementById("demoBlock2");
     const sourceVideo = document.getElementById("sourceVideo");
     const sourceImage = document.getElementById("sourceImage");
+    const betmcUiOverlay = document.getElementById("betmcUiOverlay");
     const uiMenuList = document.getElementById("uiMenuList");
     const framePill = document.getElementById("framePill");
     const fitRatioLabel = document.getElementById("fitRatioLabel");
@@ -811,6 +902,12 @@
     const progressWrap = document.getElementById("progressWrap");
     const progressFill = document.getElementById("progressFill");
     const statusBox = document.getElementById("statusBox");
+
+    const exportedResultWrap = document.getElementById("exportedResultWrap");
+    const exportedThumb = document.getElementById("exportedThumb");
+    const exportedInfo = document.getElementById("exportedInfo");
+    const downloadExportedBtn = document.getElementById("downloadExportedBtn");
+    const keepLaterExportedBtn = document.getElementById("keepLaterExportedBtn");
 
     const historyList = document.getElementById("historyList");
     const deleteModeBtn = document.getElementById("deleteModeBtn");
@@ -853,6 +950,8 @@
       isExporting: false,
       isScrubbingSlider: false,
       activeObjectUrl: null,
+      exportedThumbUrl: null,
+      pendingExportItem: null,
       historyItems: [],
       deleteSelectMode: false,
       selectedIdsForDelete: new Set(),
@@ -862,6 +961,37 @@
     let previewRafId = null;
     let lastFrameAdvanceTime = 0;
     let dbInstance = null;
+
+    function ensureStageVisibility() {
+      betmcUiOverlay.style.display = "block";
+      betmcUiOverlay.style.opacity = "1";
+      betmcUiOverlay.style.visibility = "visible";
+
+      if (!state.mediaType) {
+        demoFrameLayer.style.display = "block";
+        sourceVideo.style.display = "none";
+        sourceImage.style.display = "none";
+      } else if (state.mediaType === "video") {
+        demoFrameLayer.style.display = "none";
+        sourceVideo.style.display = "block";
+        sourceImage.style.display = "none";
+      } else if (state.mediaType === "image") {
+        demoFrameLayer.style.display = "none";
+        sourceVideo.style.display = "none";
+        sourceImage.style.display = "block";
+      }
+    }
+
+    function formatSizeUnits(bytes) {
+      if (!bytes || bytes <= 0) return "0 KB";
+      if (bytes >= 1024 * 1024 * 1024) {
+        return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+      }
+      if (bytes >= 1024 * 1024) {
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
 
     function openHistoryDb() {
       return new Promise((resolve, reject) => {
@@ -917,18 +1047,6 @@
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes) return "0 B";
-      const units = ["B", "KB", "MB", "GB"];
-      let v = bytes;
-      let i = 0;
-      while (v >= 1024 && i < units.length - 1) {
-        v /= 1024;
-        i++;
-      }
-      return `${v.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
     }
 
     async function refreshHistoryUI() {
@@ -1008,7 +1126,7 @@
         const meta = document.createElement("div");
         meta.className = "history-meta";
         const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleString("vi-VN") : "";
-        meta.innerHTML = `${item.frameCount} frame • ${item.frameDurationSec}s/frame • ${formatBytes(item.sizeBytes)}<br/>UUID: ${String(item.headerUuid || "").slice(0, 8)}... • ${dateStr}`;
+        meta.innerHTML = `${item.frameCount} frame.<br/>Kích thước: ${formatSizeUnits(item.sizeBytes)}<br/>${dateStr}`;
         body.appendChild(meta);
 
         const actions = document.createElement("div");
@@ -1052,7 +1170,7 @@
       state.activeModalItemId = id;
       modalTitle.textContent = item.fileName || item.title;
       modalPreviewImg.src = item.previewBlob ? URL.createObjectURL(item.previewBlob) : "";
-      modalMeta.textContent = `Gói: ${item.title} | Số frame: ${item.frameCount} | Thời lượng frame: ${item.frameDurationSec}s | Dung lượng: ${formatBytes(item.sizeBytes)} | UUID: ${item.headerUuid}`;
+      modalMeta.textContent = `${item.frameCount} frame. • Kích thước: ${formatSizeUnits(item.sizeBytes)} • Thời lượng frame: ${item.frameDurationSec}s • UUID: ${item.headerUuid}`;
 
       modalFileList.textContent = "Đang đọc danh sách tệp bên trong .mcpack...";
       historyModal.classList.add("open");
@@ -1116,6 +1234,9 @@
       tabHistoryBtn.classList.remove("active");
       builderView.style.display = "grid";
       historyView.style.display = "none";
+      ensureStageVisibility();
+      computeAutoCoverScale();
+      applyTransformToLayer();
       if (state.isPlaying && !state.isExporting) startPreviewLoop();
     });
 
@@ -1131,7 +1252,7 @@
 
     async function loadTemplateZipAutomatically() {
       if (typeof JSZip === "undefined") {
-        statusBox.textContent = "Đang dùng khung xương dự phòng (không tải được JSZip). Chọn ảnh hoặc video để xuất.";
+        statusBox.textContent = "Đang dùng khung xương dự phòng (không tải được JSZip). Chọn ảnh hoặc video để xuất file.";
         return;
       }
 
@@ -1143,14 +1264,14 @@
           const zip = await JSZip.loadAsync(buf);
           state.templateZip = zip;
           state.templateSource = candidateUrl;
-          statusBox.textContent = `Đã gắn khung xương tự động (${candidateUrl}). Chọn ảnh hoặc video để xuất .mcpack.`;
+          statusBox.textContent = `Đã gắn khung xương tự động (${candidateUrl}). Chọn ảnh hoặc video để xuất file.`;
           return;
         } catch (_) {}
       }
 
       state.templateZip = null;
       state.templateSource = "fallback";
-      statusBox.textContent = "Đang dùng khung xương BetMC tích hợp sẵn. Chọn ảnh hoặc video để xuất .mcpack.";
+      statusBox.textContent = "Đang dùng khung xương BetMC tích hợp sẵn. Chọn ảnh hoặc video để xuất file.";
     }
 
     function createIconSvg(kind) {
@@ -1164,11 +1285,10 @@
         trophy: ["M6 4h12v5a6 6 0 0 1-12 0V4z", "M12 15v4", "M8 20h8", "M4 6h2", "M18 6h2"],
         gear: ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z", "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"],
         store: ["M4 5h16l-1.5 6h-13L4 5z", "M6 11v9h12v-9", "M10 20v-5h4v5"],
-        menu: ["M4 7h16", "M4 12h16", "M4 17h16"],
         close: ["M6 6l12 12", "M18 6L6 18"]
       };
 
-      (paths[kind] || paths.menu).forEach((d) => {
+      (paths[kind] || paths.play).forEach((d) => {
         const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
         p.setAttribute("d", d);
         svg.appendChild(p);
@@ -1190,6 +1310,7 @@
     }
 
     function renderDemoFrame(idx) {
+      ensureStageVisibility();
       const totalDemo = DEMO_FRAMES.length;
       const safeIdx = ((idx % totalDemo) + totalDemo) % totalDemo;
       state.currentFrameIdx = safeIdx;
@@ -1214,7 +1335,6 @@
       return Math.max(1, Math.round(safeDur * fps));
     }
 
-    // Không giới hạn 30s: lấy đúng đoạn từ trimStart đến trimEnd theo FPS tách frame
     function buildFrameTimeline() {
       if (state.mediaType !== "video") {
         state.frameTimes = [0];
@@ -1258,6 +1378,7 @@
     }
 
     function showFrameByIndex(idx, forceSeek = false) {
+      ensureStageVisibility();
       if (state.mediaType === "video") {
         syncVideoToFrame(idx, forceSeek);
       } else if (state.mediaType === "image") {
@@ -1281,18 +1402,20 @@
 
     function computeAutoCoverScale() {
       const frameRect = previewFrame.getBoundingClientRect();
-      if (!frameRect.width || !frameRect.height || !state.mediaWidth || !state.mediaHeight) {
-        state.autoCoverScale = 1;
-        return;
-      }
-      const frameRatio = frameRect.width / frameRect.height;
-      const mediaRatio = state.mediaWidth / state.mediaHeight;
-      const coverScale = Math.max(frameRect.width / state.mediaWidth, frameRect.height / state.mediaHeight);
-      state.autoCoverScale = coverScale;
-      fitRatioLabel.textContent = `${coverScale.toFixed(2)}x (${mediaRatio.toFixed(2)} vs ${frameRatio.toFixed(2)})`;
+      const fw = Math.max(1, frameRect.width || previewFrame.clientWidth || 640);
+      const fh = Math.max(1, frameRect.height || previewFrame.clientHeight || 360);
+      const mw = Math.max(1, state.mediaWidth || 1920);
+      const mh = Math.max(1, state.mediaHeight || 1080);
+
+      const frameRatio = fw / fh;
+      const mediaRatio = mw / mh;
+      const coverScale = Math.max(fw / mw, fh / mh);
+      state.autoCoverScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
+      fitRatioLabel.textContent = `${state.autoCoverScale.toFixed(2)}x (${mediaRatio.toFixed(2)} vs ${frameRatio.toFixed(2)})`;
     }
 
     function applyTransformToLayer() {
+      ensureStageVisibility();
       zoomValLabel.textContent = `${state.zoomPercent}%`;
       panXLabel.textContent = `${Math.round(state.panX)}px`;
       panYLabel.textContent = `${Math.round(state.panY)}px`;
@@ -1376,6 +1499,7 @@
 
     function startPreviewLoop() {
       stopPreviewLoop();
+      ensureStageVisibility();
       if (!state.isPlaying || state.isExporting) return;
 
       if (state.mediaType === "video" && state.frameTimes.length > 0) {
@@ -1452,7 +1576,6 @@
     [trimScrubRange, zoomRange, fpsRange].forEach(preventRangeJumpToNameInput);
 
     function activateVideoWhenReady() {
-      demoFrameLayer.style.display = "none";
       state.mediaWidth = sourceVideo.videoWidth || 1280;
       state.mediaHeight = sourceVideo.videoHeight || 720;
       state.videoDuration = Number.isFinite(sourceVideo.duration) && sourceVideo.duration > 0 ? sourceVideo.duration : 5;
@@ -1468,7 +1591,7 @@
       trimScrubRange.value = state.trimStart;
 
       trimSection.style.display = "block";
-      sourceVideo.style.display = "block";
+      ensureStageVisibility();
 
       computeAutoCoverScale();
       applyTransformToLayer();
@@ -1476,7 +1599,7 @@
       updateEstimates();
       showFrameByIndex(0, true);
       exportBtn.disabled = false;
-      statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Chọn đoạn video & thời lượng frame rồi xuất.`;
+      statusBox.textContent = `Đã tải video (${state.mediaWidth}x${state.mediaHeight}, ${state.videoDuration.toFixed(1)}s). Chọn đoạn video & thời lượng frame rồi xuất file.`;
       startPreviewLoop();
     }
 
@@ -1506,8 +1629,7 @@
 
       if (isVideoFile) {
         state.mediaType = "video";
-        sourceImage.style.display = "none";
-        sourceVideo.style.display = "block";
+        ensureStageVisibility();
         sourceVideo.muted = true;
         sourceVideo.playsInline = true;
         sourceVideo.preload = "auto";
@@ -1525,6 +1647,9 @@
         sourceVideo.onloadeddata = onVideoReady;
         sourceVideo.oncanplay = onVideoReady;
         sourceVideo.onerror = () => {
+          state.mediaType = null;
+          ensureStageVisibility();
+          renderDemoFrame(0);
           statusBox.textContent = "Không thể đọc video này trên trình duyệt. Hãy thử file MP4 (H.264) hoặc WebM.";
         };
 
@@ -1532,11 +1657,9 @@
         sourceVideo.load();
       } else {
         state.mediaType = "image";
-        demoFrameLayer.style.display = "none";
-        sourceVideo.style.display = "none";
         sourceVideo.removeAttribute("src");
-        sourceImage.style.display = "block";
         trimSection.style.display = "none";
+        ensureStageVisibility();
 
         sourceImage.onload = () => {
           state.mediaWidth = sourceImage.naturalWidth || 1280;
@@ -1547,8 +1670,14 @@
           updateEstimates();
           showFrameByIndex(0, false);
           exportBtn.disabled = false;
-          statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Sẵn sàng xuất .mcpack.`;
+          statusBox.textContent = `Đã tải ảnh nền (${state.mediaWidth}x${state.mediaHeight}). Sẵn sàng xuất file.`;
           startPreviewLoop();
+        };
+        sourceImage.onerror = () => {
+          state.mediaType = null;
+          ensureStageVisibility();
+          renderDemoFrame(0);
+          statusBox.textContent = "Không thể đọc ảnh này. Vui lòng thử lại với ảnh PNG/JPG/WebP.";
         };
         sourceImage.src = url;
       }
@@ -1594,13 +1723,14 @@
       state.panX = 0;
       state.panY = 0;
       zoomRange.value = 100;
-      if (state.mediaType) computeAutoCoverScale();
+      computeAutoCoverScale();
       applyTransformToLayer();
     });
 
     togglePlayBtn.addEventListener("click", () => {
       state.isPlaying = !state.isPlaying;
       togglePlayBtn.textContent = state.isPlaying ? "Tạm dừng nền" : "Tiếp tục nền";
+      ensureStageVisibility();
       if (state.isPlaying) {
         startPreviewLoop();
       } else {
@@ -1677,23 +1807,24 @@
     });
 
     window.addEventListener("resize", () => {
-      if (state.mediaType) {
-        computeAutoCoverScale();
-        applyTransformToLayer();
-      }
+      ensureStageVisibility();
+      computeAutoCoverScale();
+      applyTransformToLayer();
     });
 
     function drawCroppedFrameToCanvas(ctx, outW, outH) {
       const frameRect = previewFrame.getBoundingClientRect();
-      const ratioToExport = outW / frameRect.width;
+      const fw = Math.max(1, frameRect.width || outW);
+      const fh = Math.max(1, frameRect.height || outH);
+      const ratioToExport = outW / fw;
 
       ctx.clearRect(0, 0, outW, outH);
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = "#0b0f17";
       ctx.fillRect(0, 0, outW, outH);
 
       const totalScale = state.autoCoverScale * (state.zoomPercent / 100);
-      const centerX = (frameRect.width / 2 + state.panX) * ratioToExport;
-      const centerY = (frameRect.height / 2 + state.panY) * ratioToExport;
+      const centerX = (fw / 2 + state.panX) * ratioToExport;
+      const centerY = (fh / 2 + state.panY) * ratioToExport;
       const drawW = state.mediaWidth * totalScale * ratioToExport;
       const drawH = state.mediaHeight * totalScale * ratioToExport;
 
@@ -1965,6 +2096,47 @@
       return { headerUuid, moduleUuid };
     }
 
+    function showExportedFilePreview(record) {
+      if (state.exportedThumbUrl) {
+        URL.revokeObjectURL(state.exportedThumbUrl);
+        state.exportedThumbUrl = null;
+      }
+      if (record.previewBlob) {
+        state.exportedThumbUrl = URL.createObjectURL(record.previewBlob);
+        exportedThumb.src = state.exportedThumbUrl;
+      } else {
+        exportedThumb.removeAttribute("src");
+      }
+
+      exportedInfo.innerHTML = `<div class="exported-filename">${record.fileName}</div><div class="exported-sub">${record.frameCount} frame.<br/>Kích thước: ${formatSizeUnits(record.sizeBytes)}</div>`;
+      exportedResultWrap.classList.add("show");
+    }
+
+    async function persistPendingToHistoryIfNeeded() {
+      const rec = state.pendingExportItem;
+      if (!rec || rec.savedToHistory) return;
+      try {
+        await saveHistoryRecord(rec);
+        rec.savedToHistory = true;
+        await refreshHistoryUI();
+      } catch (_) {}
+    }
+
+    downloadExportedBtn.addEventListener("click", async () => {
+      const rec = state.pendingExportItem;
+      if (!rec) return;
+      await persistPendingToHistoryIfNeeded();
+      triggerBlobDownload(rec.mcpackBlob, rec.fileName);
+      statusBox.textContent = `Đã lưu vào Lịch sử và tải file ${rec.fileName}.`;
+    });
+
+    keepLaterExportedBtn.addEventListener("click", async () => {
+      const rec = state.pendingExportItem;
+      if (!rec) return;
+      await persistPendingToHistoryIfNeeded();
+      statusBox.textContent = `Đã lưu ${rec.fileName} vào Lịch sử (tạm thời chưa tải). Bạn có thể tải lại bất cứ lúc nào ở tab Lịch sử.`;
+    });
+
     exportBtn.addEventListener("click", async () => {
       if (!state.mediaType || state.isExporting) return;
       if (typeof JSZip === "undefined") {
@@ -1974,6 +2146,8 @@
 
       state.isExporting = true;
       exportBtn.disabled = true;
+      exportedResultWrap.classList.remove("show");
+      state.pendingExportItem = null;
       stopPreviewLoop();
       sourceVideo.pause();
       progressWrap.style.display = "block";
@@ -2013,7 +2187,7 @@
         const ids = await buildPackFromTemplate(zipOut, orderedBuffers.length, state.frameDurationSec, packTitle);
 
         progressFill.style.width = "95%";
-        statusBox.textContent = "Đang nén file .mcpack & lưu vào lịch sử...";
+        statusBox.textContent = "Đang nén file .mcpack...";
 
         const mcpackBlob = await zipOut.generateAsync({
           type: "blob",
@@ -2022,32 +2196,35 @@
         const safeFileName =
           packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "betmc_start_ui";
         const fileName = `${safeFileName}.mcpack`;
+        const previewBlob = orderedBuffers[0] ? new Blob([orderedBuffers[0]], { type: "image/png" }) : null;
 
-        try {
-          await saveHistoryRecord({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            createdAt: Date.now(),
-            title: packTitle,
-            fileName,
-            frameCount: orderedBuffers.length,
-            frameDurationSec: state.frameDurationSec,
-            headerUuid: ids.headerUuid,
-            sizeBytes: mcpackBlob.size,
-            previewBlob: orderedBuffers[0] ? new Blob([orderedBuffers[0]], { type: "image/png" }) : null,
-            mcpackBlob
-          });
-          await refreshHistoryUI();
-        } catch (_) {}
+        const record = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          createdAt: Date.now(),
+          title: packTitle,
+          fileName,
+          frameCount: orderedBuffers.length,
+          frameDurationSec: state.frameDurationSec,
+          headerUuid: ids.headerUuid,
+          sizeBytes: mcpackBlob.size,
+          previewBlob,
+          mcpackBlob,
+          savedToHistory: false
+        };
 
-        triggerBlobDownload(mcpackBlob, fileName);
+        state.pendingExportItem = record;
+        showExportedFilePreview(record);
 
         progressFill.style.width = "100%";
-        statusBox.textContent = `Hoàn tất! Đã xuất ${fileName} (${orderedBuffers.length} frame • ${state.frameDurationSec}s/frame) • Đã lưu vào Lịch sử • UUID: ${ids.headerUuid.slice(0, 8)}...`;
+        statusBox.textContent = `Đã xuất xong ${fileName}. Chọn "Tải" hoặc "Tạm thời chưa tải" (lưu vào Lịch sử).`;
       } catch (err) {
-        statusBox.textContent = `Có lỗi khi xuất .mcpack: ${err.message || err}`;
+        statusBox.textContent = `Có lỗi khi xuất file: ${err.message || err}`;
       } finally {
         state.isExporting = false;
         exportBtn.disabled = false;
+        ensureStageVisibility();
+        computeAutoCoverScale();
+        applyTransformToLayer();
         if (state.isPlaying && builderView.style.display !== "none") {
           startPreviewLoop();
         }
@@ -2055,6 +2232,8 @@
     });
 
     renderBetmcMenu();
+    ensureStageVisibility();
+    computeAutoCoverScale();
     updateEstimates();
     renderDemoFrame(0);
     startPreviewLoop();
