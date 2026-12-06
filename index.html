@@ -609,7 +609,7 @@
   <header class="app-header">
     <div>
       <h1>BetMC Start Screen Mod Builder</h1>
-      <p>Cắt từng frame theo thứ tự -> xếp vào khung z1 đã giải nén -> nén .zip -> đổi .mcpack</p>
+      <p>Cắt từng frame theo thứ tự -> xếp vào khung z1 đã giải nén -> nén .zip -> tải .mcpack.zip</p>
     </div>
     <div class="header-right">
       <div class="tab-bar" role="tablist">
@@ -728,13 +728,13 @@
         </div>
         <input id="packNameInput" type="text" value="ui1" autocomplete="off" />
         <button id="exportBtn" class="btn btn-export" type="button">
-          Xuất file
+          Xuất file (.mcpack.zip)
         </button>
 
         <div id="progressWrap" class="progress-bar-wrap">
           <div id="progressFill" class="progress-bar-fill"></div>
         </div>
-        <div id="statusBox" class="status-box">Sẵn sàng. Chọn video hoặc ảnh để xem trước và xuất file.</div>
+        <div id="statusBox" class="status-box">Sẵn sàng. Chọn video hoặc ảnh để xem trước và xuất file .mcpack.zip.</div>
 
         <div id="exportedResultWrap" class="exported-result-wrap">
           <div class="exported-preview-card">
@@ -753,7 +753,7 @@
   <section id="historyView" class="panel history-wrap" style="display:none;">
     <div class="history-header">
       <div>
-        <h2 style="margin:0; font-size:1.15rem; font-weight:900;">Lịch sử tệp .mcpack đã xuất</h2>
+        <h2 style="margin:0; font-size:1.15rem; font-weight:900;">Lịch sử tệp đã xuất</h2>
         <p class="hint" style="margin:2px 0 0;">Xem frame đại diện, kiểm tra danh sách tệp bên trong, tải lại hoặc xóa nhiều tệp.</p>
       </div>
       <div class="toolbar-actions">
@@ -771,14 +771,14 @@
   <div id="historyModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-top">
-        <strong id="modalTitle" style="font-size:1rem;">Chi tiết gói .mcpack</strong>
+        <strong id="modalTitle" style="font-size:1rem;">Chi tiết gói</strong>
         <button id="closeModalBtn" class="btn btn-secondary" type="button">Đóng</button>
       </div>
       <img id="modalPreviewImg" class="modal-preview-img" alt="Frame preview" />
       <div id="modalMeta" class="hint" style="margin-top:8px;"></div>
       <div id="modalFileList" class="file-list-box"></div>
       <div class="toolbar-actions" style="margin-top:12px; justify-content:flex-end;">
-        <button id="modalDownloadBtn" class="btn btn-export" style="width:auto; margin-top:0;" type="button">Tải lại .mcpack</button>
+        <button id="modalDownloadBtn" class="btn btn-export" style="width:auto; margin-top:0;" type="button">Tải lại</button>
       </div>
     </div>
   </div>
@@ -1129,7 +1129,7 @@
           if (Number.isFinite(v) && v > maxN) maxN = v;
         } catch (_) {}
         for (const it of state.historyItems) {
-          const m = String(it.fileName || "").match(/^ui(\d+)\.mcpack$/i);
+          const m = String(it.fileName || "").match(/^ui(\d+)(?:\.mcpack)?(?:\.zip)?$/i);
           if (m) {
             const n = parseInt(m[1], 10);
             if (Number.isFinite(n) && n > maxN) maxN = n;
@@ -1143,7 +1143,7 @@
         const list = $("historyList");
         list.innerHTML = "";
         if (!state.historyItems.length) {
-          list.innerHTML = '<div class="hint">Chưa có tệp .mcpack nào trong lịch sử.</div>';
+          list.innerHTML = '<div class="hint">Chưa có tệp nào trong lịch sử.</div>';
           return;
         }
         state.historyItems.forEach((item) => {
@@ -1708,17 +1708,17 @@
           folder.set("textures/textures_list.json", enc.encode(JSON.stringify(texList, null, 2)));
 
           $("progressFill").style.width = "92%";
-          setStatus("Đang nén thành .zip và đổi đuôi sang .mcpack...");
+          setStatus("Đang nén thành .zip và xuất file .mcpack.zip...");
           const zipOut = new JSZip();
           for (const [p, bytes] of folder.entries()) {
             const isPng = p.toLowerCase().endsWith(".png");
             zipOut.file(p, bytes, { compression: isPng ? "STORE" : "DEFLATE" });
           }
           const zipBlob = await zipOut.generateAsync({ type: "blob" });
-          const mcpackBlob = new Blob([zipBlob], { type: "application/octet-stream" });
+          const mcpackZipBlob = new Blob([zipBlob], { type: "application/zip" });
 
           const safeName = packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || ("ui" + nextNum);
-          const fileName = safeName + ".mcpack";
+          const fileName = safeName + ".mcpack.zip";
           const previewBlob = frames[0] ? new Blob([frames[0]], { type: "image/png" }) : null;
 
           const record = {
@@ -1729,9 +1729,9 @@
             frameCount: frames.length,
             frameDurationSec: state.frameDurationSec,
             headerUuid,
-            sizeBytes: mcpackBlob.size,
+            sizeBytes: mcpackZipBlob.size,
             previewBlob,
-            mcpackBlob,
+            mcpackBlob: mcpackZipBlob,
             savedToHistory: false
           };
 
@@ -1744,10 +1744,10 @@
           if (state.exportedThumbUrl) URL.revokeObjectURL(state.exportedThumbUrl);
           state.exportedThumbUrl = previewBlob ? URL.createObjectURL(previewBlob) : null;
           if (state.exportedThumbUrl) $("exportedThumb").src = state.exportedThumbUrl;
-          $("exportedInfo").innerHTML = "<strong>" + fileName + "</strong><br/><span class='exported-sub'>" + frames.length + " frame • " + Math.max(1, Math.round(mcpackBlob.size / 1024)) + " KB</span>";
+          $("exportedInfo").innerHTML = "<strong>" + fileName + "</strong><br/><span class='exported-sub'>" + frames.length + " frame • " + Math.max(1, Math.round(mcpackZipBlob.size / 1024)) + " KB</span>";
           $("exportedResultWrap").classList.add("show");
           $("progressFill").style.width = "100%";
-          setStatus("Đã xuất xong " + fileName + ". Chọn Tải hoặc Tạm thời chưa tải.");
+          setStatus("Đã xuất xong " + fileName + ". Tải về rồi xóa chữ .zip đi nhé.");
         } catch (err) {
           setStatus("Lỗi khi xuất file: " + (err && err.message ? err.message : String(err)));
         } finally {
