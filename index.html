@@ -452,11 +452,6 @@
       line-height: 1.45;
     }
 
-    .exported-filename {
-      font-weight: 900;
-      word-break: break-word;
-    }
-
     .exported-sub {
       color: var(--muted);
       font-size: 0.8rem;
@@ -1076,7 +1071,6 @@
         state.extractedZ1Files = new Map();
       }
 
-      // IndexedDB lịch sử
       function openDb() {
         return new Promise((resolve, reject) => {
           if (typeof indexedDB === "undefined") return reject(new Error("no idb"));
@@ -1239,7 +1233,6 @@
         setTimeout(() => URL.revokeObjectURL(u), 3000);
       }
 
-      // Gắn sự kiện các nút chính
       $("tabBuilderBtn").addEventListener("click", () => {
         $("tabBuilderBtn").classList.add("active");
         $("tabHistoryBtn").classList.remove("active");
@@ -1350,7 +1343,6 @@
         updateLabels();
       });
 
-      // Kéo pan trên khung xem trước
       $("previewFrame").addEventListener("pointerdown", (e) => {
         state.isDragging = true;
         state.dragStartX = e.clientX;
@@ -1374,7 +1366,6 @@
       $("previewFrame").addEventListener("pointerup", endPan);
       $("previewFrame").addEventListener("pointercancel", endPan);
 
-      // Chọn video / ảnh
       $("mediaInput").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1453,7 +1444,6 @@
         }
       });
 
-      // Modal & lịch sử xóa
       $("closeModalBtn").addEventListener("click", () => $("historyModal").classList.remove("open"));
       $("modalDownloadBtn").addEventListener("click", () => {
         const it = state.historyItems.find((x) => x.id === state.activeModalItemId);
@@ -1511,7 +1501,7 @@
         const fw = Math.max(1, frame.clientWidth || w);
         const fh = Math.max(1, frame.clientHeight || h);
         const ratio = w / fw;
-        ctx.fillStyle = "#090c12";
+        ctx.fillStyle = "#1a1f2b";
         ctx.fillRect(0, 0, w, h);
         const scale = state.autoCoverScale * (state.zoomPercent / 100);
         const cx = (fw / 2 + state.panX) * ratio;
@@ -1522,33 +1512,89 @@
         ctx.drawImage(src, cx - dw / 2, cy - dh / 2, dw, dh);
       }
 
-      function canvasPngBytes(canvas) {
-        const b64 = canvas.toDataURL("image/png").split(",")[1];
-        const bin = atob(b64);
-        const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-        return out;
+      function isCanvasBlack(ctx) {
+        try {
+          const px = ctx.getImageData(0, 0, 24, 24).data;
+          let nonZero = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i] > 2 || px[i + 1] > 2 || px[i + 2] > 2) {
+              nonZero++;
+            }
+          }
+          return nonZero === 0;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function waitDecodedFrame(vid) {
+        return new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(tm);
+            if (typeof vid.requestVideoFrameCallback === "function") {
+              try {
+                vid.requestVideoFrameCallback(() => resolve());
+                return;
+              } catch (_) {}
+            }
+            requestAnimationFrame(() => setTimeout(resolve, 60));
+          };
+          const tm = setTimeout(finish, 180);
+          finish();
+        });
       }
 
       function seekExact(vid, t) {
         return new Promise((resolve) => {
           const target = Math.min(Math.max(0, t), Math.max(0, state.videoDuration - 0.002));
           let done = false;
-          const finish = () => {
+          const finish = async () => {
             if (done) return;
             done = true;
             clearTimeout(tm);
             vid.removeEventListener("seeked", finish);
-            setTimeout(resolve, 90);
+            await waitDecodedFrame(vid);
+            resolve();
           };
-          const tm = setTimeout(finish, 1500);
+          const tm = setTimeout(finish, 1800);
           vid.addEventListener("seeked", finish, { once: true });
           try {
             vid.currentTime = target;
-            if (Math.abs(vid.currentTime - target) < 0.005 && vid.readyState >= 2) finish();
+            if (Math.abs(vid.currentTime - target) < 0.004 && vid.readyState >= 2) finish();
           } catch (_) {
             finish();
           }
+        });
+      }
+
+      async function captureCleanFrameBytes(vid, ctx, canvas, targetSec) {
+        await seekExact(vid, targetSec);
+        drawToCanvas(ctx, canvas.width, canvas.height);
+
+        // Nếu bị đen đặc thì thử chờ thêm tối đa 3 lần cho trình duyệt giải mã xong frame
+        for (let attempt = 0; attempt < 3; attempt++) {
+          if (!isCanvasBlack(ctx)) break;
+          await new Promise((r) => setTimeout(r, 120));
+          await waitDecodedFrame(vid);
+          drawToCanvas(ctx, canvas.width, canvas.height);
+        }
+
+        return new Promise((resolve, reject) => {
+          canvas.toBlob(async (blob) => {
+            if (!blob) {
+              const b64 = canvas.toDataURL("image/png").split(",")[1];
+              const bin = atob(b64);
+              const out = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+              resolve(out);
+              return;
+            }
+            const arr = new Uint8Array(await blob.arrayBuffer());
+            resolve(arr);
+          }, "image/png");
         });
       }
 
@@ -1634,7 +1680,6 @@
         try {
           if (!state.extractedZ1Files) await loadZ1Extracted();
 
-          // Bản sao thư mục z1 đã giải nén
           const folder = new Map();
           if (state.extractedZ1Files) {
             for (const [k, v] of state.extractedZ1Files.entries()) {
@@ -1645,12 +1690,14 @@
           const canvas = document.createElement("canvas");
           canvas.width = 1280;
           canvas.height = 720;
-          const ctx = canvas.getContext("2d");
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
           const frames = [];
           if (state.mediaType === "image") {
             drawToCanvas(ctx, 1280, 720);
-            const b = canvasPngBytes(canvas);
+            const b = await new Promise((resolve) => {
+              canvas.toBlob(async (blob) => resolve(new Uint8Array(await blob.arrayBuffer())), "image/png");
+            });
             frames.push(b);
             folder.set("betmc_background/betmc_background_frame/betmc_img_1_frame.png", b);
             folder.set("betmc_background/betmc_background_static.png", b);
@@ -1659,9 +1706,7 @@
             const times = state.frameTimes;
             for (let i = 0; i < times.length; i++) {
               const ord = i + 1;
-              await seekExact(vid, times[i]);
-              drawToCanvas(ctx, 1280, 720);
-              const b = canvasPngBytes(canvas);
+              const b = await captureCleanFrameBytes(vid, ctx, canvas, times[i]);
               frames.push(b);
               folder.set("betmc_background/betmc_background_frame/betmc_img_" + ord + "_frame.png", b);
               if (ord === 1) folder.set("betmc_background/betmc_background_static.png", b);
@@ -1710,14 +1755,15 @@
           }
           folder.set("textures/textures_list.json", enc.encode(JSON.stringify(texList, null, 2)));
 
-          // Nén toàn bộ thư mục thành .zip rồi đổi đuôi sang .mcpack
+          // Nén thành .zip (PNG dùng STORE để giữ nguyên bytes ảnh) rồi đổi đuôi sang .mcpack
           $("progressFill").style.width = "92%";
           setStatus("Đang nén toàn bộ thư mục thành .zip và đổi sang .mcpack...");
           const zipOut = new JSZip();
           for (const [p, bytes] of folder.entries()) {
-            zipOut.file(p, bytes);
+            const isPng = p.toLowerCase().endsWith(".png");
+            zipOut.file(p, bytes, { compression: isPng ? "STORE" : "DEFLATE" });
           }
-          const zipBlob = await zipOut.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+          const zipBlob = await zipOut.generateAsync({ type: "blob" });
           const mcpackBlob = new Blob([zipBlob], { type: "application/octet-stream" });
 
           const safeName = packTitle.toLowerCase().replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || ("ui" + nextNum);
