@@ -610,7 +610,7 @@
   <header class="app-header">
     <div>
       <h1>BetMC Start Screen Mod Builder</h1>
-      <p>Cắt từng frame theo thứ tự -> giữ toàn bộ tệp gốc từ new vd1.mcpack -> nén .mcpack</p>
+      <p>Cắt từng frame theo thứ tự -> giữ toàn bộ tệp gốc từ New vd1.mcpack -> nén .mcpack</p>
     </div>
     <div class="header-right">
       <div class="tab-bar" role="tablist">
@@ -673,11 +673,11 @@
     <aside class="panel">
       <div class="control-group">
         <div class="control-label">
-          <label for="templateZipInput">0. Khung gốc (new vd1.mcpack)</label>
+          <label for="templateZipInput">0. Khung gốc (New vd1.mcpack)</label>
           <span id="templateStatusLabel" class="val">Đang tải...</span>
         </div>
         <input id="templateZipInput" type="file" accept=".mcpack,.zip,application/zip" />
-        <div class="hint">Tự nạp toàn bộ tệp (UI, font, res, json...) từ <code>new vd1.mcpack</code> và chuẩn hóa về đúng thư mục gốc của gói.</div>
+        <div class="hint">Tự nạp toàn bộ tệp (<code>betmc_res</code>, <code>font</code>, <code>particles</code>, <code>ui</code>, <code>pack_icon.png</code>, <code>contents.json</code>...) từ <code>New vd1.mcpack</code>.</div>
       </div>
 
       <div class="control-group">
@@ -744,7 +744,7 @@
         <div id="progressWrap" class="progress-bar-wrap">
           <div id="progressFill" class="progress-bar-fill"></div>
         </div>
-        <div id="statusBox" class="status-box">Đang tải khung new vd1.mcpack...</div>
+        <div id="statusBox" class="status-box">Đang tải khung New vd1.mcpack...</div>
 
         <div id="exportedResultWrap" class="exported-result-wrap">
           <div class="exported-preview-card">
@@ -796,7 +796,9 @@
   <script>
     (function () {
       const TEMPLATE_CANDIDATES = [
+        { url: "./New%20vd1.mcpack", label: "New vd1.mcpack" },
         { url: "./new%20vd1.mcpack", label: "new vd1.mcpack" },
+        { url: "./New_vd1.mcpack", label: "New_vd1.mcpack" },
         { url: "./new_vd1.mcpack", label: "new_vd1.mcpack" },
         { url: "./vd1.mcpack", label: "vd1.mcpack" },
         { url: "./z1.zip", label: "z1.zip" },
@@ -874,13 +876,12 @@
         if (!el) return;
         const count = state.extractedTemplateFiles ? state.extractedTemplateFiles.size : 0;
         if (count > 0) {
-          el.textContent = (state.templateSourceName || "new vd1.mcpack") + " (" + count + " tệp)";
+          el.textContent = (state.templateSourceName || "New vd1.mcpack") + " (" + count + " tệp)";
         } else {
           el.textContent = "Chưa nạp";
         }
       }
 
-      // Tìm tiền tố thư mục bao ngoài (nếu file zip/mcpack bị nén kèm 1 thư mục cha)
       function detectRootPrefix(zipFiles) {
         const paths = Object.values(zipFiles)
           .filter((e) => !e.dir)
@@ -911,7 +912,6 @@
           if (!p) continue;
           if (p.startsWith("__MACOSX/") || p.endsWith(".DS_Store")) continue;
 
-          // Chỉ loại bỏ các frame cũ để thay bằng frame mới, giữ lại toàn bộ tệp UI, font, res, json, icon...
           if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
           if (p === "betmc_background/betmc_background_static.png") continue;
 
@@ -1143,7 +1143,7 @@
         }
         state.extractedTemplateFiles = null;
         updateTemplateBadge();
-        setStatus("Chưa tự tải được new vd1.mcpack. Hãy đặt new vd1.mcpack cùng thư mục trên GitHub hoặc chọn thủ công ở mục 0.");
+        setStatus("Chưa tải được New vd1.mcpack từ host! Hãy đảm bảo file New vd1.mcpack nằm cùng thư mục với index.html hoặc chọn trực tiếp ở mục 0.");
       }
 
       function openDb() {
@@ -1265,7 +1265,7 @@
             $("modalMeta").textContent = item.frameCount + " frame • Tổng " + (item.totalFiles || "?") + " tệp • UUID: " + item.headerUuid;
             $("modalFileList").textContent = Array.isArray(item.filePaths) && item.filePaths.length
               ? item.filePaths.join("\n")
-              : ("Khung gốc: " + (item.templateSource || "new vd1.mcpack"));
+              : ("Khung gốc: " + (item.templateSource || "New vd1.mcpack"));
             $("historyModal").classList.add("open");
           });
 
@@ -1691,7 +1691,6 @@
         return JSON.stringify(obj, null, 2);
       }
 
-      // Gộp textures_list.json cũ (nếu có) với danh sách frame mới để không mất texture UI khác
       function mergeTexturesList(existingBytes, frameCount) {
         let baseList = [];
         if (existingBytes) {
@@ -1728,8 +1727,9 @@
         if (!state.extractedTemplateFiles || state.extractedTemplateFiles.size === 0) {
           await loadTemplateFromHost();
         }
-        if (!state.extractedTemplateFiles || state.extractedTemplateFiles.size === 0) {
-          setStatus("Thiếu file khung new vd1.mcpack! Hãy kiểm tra file trên GitHub hoặc chọn thủ công ở mục 0.");
+        // Bắt buộc phải có khung đầy đủ từ New vd1.mcpack để không mất betmc_res, font, ui, pack_icon.png...
+        if (!state.extractedTemplateFiles || state.extractedTemplateFiles.size < 5) {
+          setStatus("Chưa nạp được khung đầy đủ từ New vd1.mcpack! Hãy kiểm tra file New vd1.mcpack trên GitHub hoặc chọn thủ công ở mục 0.");
           return;
         }
 
@@ -1742,7 +1742,7 @@
 
         $("progressWrap").style.display = "block";
         $("progressFill").style.width = "5%";
-        setStatus("Đang giải nén khung " + (state.templateSourceName || "new vd1.mcpack") + " và cắt frame...");
+        setStatus("Đang giải nén khung " + (state.templateSourceName || "New vd1.mcpack") + " và cắt frame...");
 
         try {
           const folder = new Map();
@@ -1776,7 +1776,7 @@
               folder.set("betmc_background/betmc_background_frame/betmc_img_" + ord + "_frame.png", b);
               if (ord === 1) folder.set("betmc_background/betmc_background_static.png", b);
               $("progressFill").style.width = Math.round((ord / times.length) * 80) + "%";
-              setStatus("Đang cắt frame #" + ord + "/" + times.length + " -> xếp vào khung " + (state.templateSourceName || "new vd1.mcpack") + "...");
+              setStatus("Đang cắt frame #" + ord + "/" + times.length + " -> xếp vào khung " + (state.templateSourceName || "New vd1.mcpack") + "...");
             }
           }
 
@@ -1814,11 +1814,9 @@
 
           folder.set("betmc_ui/betmc_common/betmc_bg_common.json", enc.encode(buildBgCommon(frames.length)));
 
-          // Gộp danh sách texture thay vì xóa mất texture gốc
           const mergedTexJson = mergeTexturesList(folder.get("textures/textures_list.json"), frames.length);
           folder.set("textures/textures_list.json", enc.encode(mergedTexJson));
 
-          // Nếu gói gốc có contents.json, cập nhật lại đúng danh sách file thực tế trong gói
           if (folder.has("contents.json")) {
             const allPaths = Array.from(folder.keys()).sort();
             const contentEntries = allPaths.map((path) => ({ path }));
@@ -1846,7 +1844,7 @@
             createdAt: Date.now(),
             title: packTitle,
             fileName,
-            templateSource: state.templateSourceName || "new vd1.mcpack",
+            templateSource: state.templateSourceName || "New vd1.mcpack",
             frameCount: frames.length,
             totalFiles: sortedKeys.length,
             filePaths: sortedKeys,
