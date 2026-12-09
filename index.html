@@ -592,7 +592,7 @@
 
     .file-list-box {
       margin-top: 10px;
-      max-height: 150px;
+      max-height: 180px;
       overflow-y: auto;
       background: #10151f;
       border: 1px solid var(--border);
@@ -602,6 +602,7 @@
       color: var(--muted);
       line-height: 1.5;
       white-space: pre-line;
+      font-family: monospace;
     }
   </style>
 </head>
@@ -609,7 +610,7 @@
   <header class="app-header">
     <div>
       <h1>BetMC Start Screen Mod Builder</h1>
-      <p>Cắt từng frame theo thứ tự -> xếp vào khung new vd1.mcpack -> nén .zip -> đổi .mcpack</p>
+      <p>Cắt từng frame theo thứ tự -> giữ toàn bộ tệp gốc từ new vd1.mcpack -> nén .mcpack</p>
     </div>
     <div class="header-right">
       <div class="tab-bar" role="tablist">
@@ -676,7 +677,7 @@
           <span id="templateStatusLabel" class="val">Đang tải...</span>
         </div>
         <input id="templateZipInput" type="file" accept=".mcpack,.zip,application/zip" />
-        <div class="hint">Tự động nạp <code>new vd1.mcpack</code> cùng thư mục trên GitHub. Bạn cũng có thể chọn file <code>.mcpack</code> / <code>.zip</code> khác tại đây nếu muốn thay khung.</div>
+        <div class="hint">Tự nạp toàn bộ tệp (UI, font, res, json...) từ <code>new vd1.mcpack</code> và chuẩn hóa về đúng thư mục gốc của gói.</div>
       </div>
 
       <div class="control-group">
@@ -763,7 +764,7 @@
     <div class="history-header">
       <div>
         <h2 style="margin:0; font-size:1.15rem; font-weight:900;">Lịch sử tệp .mcpack đã xuất</h2>
-        <p class="hint" style="margin:2px 0 0;">Xem frame đại diện, kiểm tra danh sách tệp bên trong, tải lại hoặc xóa nhiều tệp.</p>
+        <p class="hint" style="margin:2px 0 0;">Xem frame đại diện, kiểm tra danh sách toàn bộ tệp bên trong, tải lại hoặc xóa nhiều tệp.</p>
       </div>
       <div class="toolbar-actions">
         <button id="deleteModeBtn" class="btn btn-danger" type="button">Xóa file</button>
@@ -879,26 +880,52 @@
         }
       }
 
+      // Tìm tiền tố thư mục bao ngoài (nếu file zip/mcpack bị nén kèm 1 thư mục cha)
+      function detectRootPrefix(zipFiles) {
+        const paths = Object.values(zipFiles)
+          .filter((e) => !e.dir)
+          .map((e) => e.name.replace(/\\/g, "/").replace(/^\/+/, ""));
+
+        const manifestPath = paths.find((p) => p.toLowerCase() === "manifest.json" || p.toLowerCase().endsWith("/manifest.json"));
+        if (manifestPath) {
+          const idx = manifestPath.toLowerCase().lastIndexOf("manifest.json");
+          return manifestPath.slice(0, idx);
+        }
+        return "";
+      }
+
       async function extractTemplateFromArrayBuffer(arrayBuffer, sourceLabel) {
         if (typeof JSZip === "undefined") {
           throw new Error("Không tải được thư viện JSZip.");
         }
         const zip = await JSZip.loadAsync(arrayBuffer);
+        const rootPrefix = detectRootPrefix(zip.files);
         const map = new Map();
+
         for (const entry of Object.values(zip.files)) {
           if (entry.dir) continue;
-          const p = entry.name.replace(/^\/+/, "");
+          let p = entry.name.replace(/\\/g, "/").replace(/^\/+/, "");
+          if (rootPrefix && p.startsWith(rootPrefix)) {
+            p = p.slice(rootPrefix.length);
+          }
+          if (!p) continue;
+          if (p.startsWith("__MACOSX/") || p.endsWith(".DS_Store")) continue;
+
+          // Chỉ loại bỏ các frame cũ để thay bằng frame mới, giữ lại toàn bộ tệp UI, font, res, json, icon...
           if (p.startsWith("betmc_background/betmc_background_frame/")) continue;
           if (p === "betmc_background/betmc_background_static.png") continue;
+
           map.set(p, new Uint8Array(await entry.async("uint8array")));
         }
-        if (map.size === 0) {
-          throw new Error("Tệp khung rỗng hoặc không hợp lệ.");
+
+        if (map.size === 0 || !map.has("manifest.json")) {
+          throw new Error("Tệp khung thiếu manifest.json ở thư mục gốc.");
         }
+
         state.extractedTemplateFiles = map;
         state.templateSourceName = sourceLabel;
         updateTemplateBadge();
-        setStatus("Đã nạp khung từ " + sourceLabel + " (" + map.size + " tệp). Chọn video hoặc ảnh để bắt đầu.");
+        setStatus("Đã nạp đủ " + map.size + " tệp gốc từ " + sourceLabel + ". Sẵn sàng ghép frame.");
         return map;
       }
 
@@ -1223,7 +1250,7 @@
           t.textContent = item.fileName;
           const m = document.createElement("div");
           m.className = "history-meta";
-          m.textContent = item.frameCount + " frame • " + Math.max(1, Math.round((item.sizeBytes || 0) / 1024)) + " KB";
+          m.textContent = item.frameCount + " frame • " + (item.totalFiles || "?") + " tệp • " + Math.max(1, Math.round((item.sizeBytes || 0) / 1024)) + " KB";
           const acts = document.createElement("div");
           acts.className = "history-actions";
 
@@ -1235,8 +1262,10 @@
             state.activeModalItemId = item.id;
             $("modalTitle").textContent = item.fileName;
             $("modalPreviewImg").src = item.previewBlob ? URL.createObjectURL(item.previewBlob) : "";
-            $("modalMeta").textContent = item.frameCount + " frame • UUID: " + item.headerUuid;
-            $("modalFileList").textContent = "Khung gốc: " + (item.templateSource || "new vd1.mcpack") + "\nTệp chính: manifest.json, betmc_ui/betmc_common/betmc_bg_common.json, betmc_background/betmc_background_frame/betmc_img_1_frame.png ... (" + item.frameCount + " frame)";
+            $("modalMeta").textContent = item.frameCount + " frame • Tổng " + (item.totalFiles || "?") + " tệp • UUID: " + item.headerUuid;
+            $("modalFileList").textContent = Array.isArray(item.filePaths) && item.filePaths.length
+              ? item.filePaths.join("\n")
+              : ("Khung gốc: " + (item.templateSource || "new vd1.mcpack"));
             $("historyModal").classList.add("open");
           });
 
@@ -1662,6 +1691,29 @@
         return JSON.stringify(obj, null, 2);
       }
 
+      // Gộp textures_list.json cũ (nếu có) với danh sách frame mới để không mất texture UI khác
+      function mergeTexturesList(existingBytes, frameCount) {
+        let baseList = [];
+        if (existingBytes) {
+          try {
+            const parsed = JSON.parse(new TextDecoder().decode(existingBytes));
+            if (Array.isArray(parsed)) {
+              baseList = parsed.filter(
+                (item) => typeof item === "string" && !item.startsWith("betmc_background/betmc_background_frame/")
+              );
+            }
+          } catch (_) {}
+        }
+        for (let i = 1; i <= frameCount; i++) {
+          const entry = "betmc_background/betmc_background_frame/betmc_img_" + i + "_frame";
+          if (!baseList.includes(entry)) baseList.push(entry);
+        }
+        if (!baseList.includes("betmc_background/betmc_background_static")) {
+          baseList.push("betmc_background/betmc_background_static");
+        }
+        return JSON.stringify(baseList, null, 2);
+      }
+
       $("exportBtn").addEventListener("click", async () => {
         if (!state.mediaType) {
           setStatus("Hãy chọn video hoặc ảnh trước khi bấm Xuất file.");
@@ -1762,16 +1814,23 @@
 
           folder.set("betmc_ui/betmc_common/betmc_bg_common.json", enc.encode(buildBgCommon(frames.length)));
 
-          const texList = [];
-          for (let i = 1; i <= frames.length; i++) {
-            texList.push("betmc_background/betmc_background_frame/betmc_img_" + i + "_frame");
+          // Gộp danh sách texture thay vì xóa mất texture gốc
+          const mergedTexJson = mergeTexturesList(folder.get("textures/textures_list.json"), frames.length);
+          folder.set("textures/textures_list.json", enc.encode(mergedTexJson));
+
+          // Nếu gói gốc có contents.json, cập nhật lại đúng danh sách file thực tế trong gói
+          if (folder.has("contents.json")) {
+            const allPaths = Array.from(folder.keys()).sort();
+            const contentEntries = allPaths.map((path) => ({ path }));
+            folder.set("contents.json", enc.encode(JSON.stringify({ content: contentEntries }, null, 2)));
           }
-          folder.set("textures/textures_list.json", enc.encode(JSON.stringify(texList, null, 2)));
 
           $("progressFill").style.width = "92%";
           setStatus("Đang nén thành .zip và đổi đuôi sang .mcpack...");
           const zipOut = new JSZip();
-          for (const [p, bytes] of folder.entries()) {
+          const sortedKeys = Array.from(folder.keys()).sort();
+          for (const p of sortedKeys) {
+            const bytes = folder.get(p);
             const isPng = p.toLowerCase().endsWith(".png");
             zipOut.file(p, bytes, { compression: isPng ? "STORE" : "DEFLATE" });
           }
@@ -1789,6 +1848,8 @@
             fileName,
             templateSource: state.templateSourceName || "new vd1.mcpack",
             frameCount: frames.length,
+            totalFiles: sortedKeys.length,
+            filePaths: sortedKeys,
             frameDurationSec: state.frameDurationSec,
             headerUuid,
             sizeBytes: mcpackBlob.size,
@@ -1806,10 +1867,10 @@
           if (state.exportedThumbUrl) URL.revokeObjectURL(state.exportedThumbUrl);
           state.exportedThumbUrl = previewBlob ? URL.createObjectURL(previewBlob) : null;
           if (state.exportedThumbUrl) $("exportedThumb").src = state.exportedThumbUrl;
-          $("exportedInfo").innerHTML = "<strong>" + fileName + "</strong><br/><span class='exported-sub'>" + frames.length + " frame • " + Math.max(1, Math.round(mcpackBlob.size / 1024)) + " KB</span>";
+          $("exportedInfo").innerHTML = "<strong>" + fileName + "</strong><br/><span class='exported-sub'>" + frames.length + " frame • " + sortedKeys.length + " tệp • " + Math.max(1, Math.round(mcpackBlob.size / 1024)) + " KB</span>";
           $("exportedResultWrap").classList.add("show");
           $("progressFill").style.width = "100%";
-          setStatus("Đã xuất xong " + fileName + " từ khung " + record.templateSource + ". Chọn Tải hoặc Tạm thời chưa tải.");
+          setStatus("Đã xuất xong " + fileName + " (" + sortedKeys.length + " tệp từ " + record.templateSource + "). Chọn Tải hoặc Tạm thời chưa tải.");
         } catch (err) {
           setStatus("Lỗi khi xuất file: " + (err && err.message ? err.message : String(err)));
         } finally {
